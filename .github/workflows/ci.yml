@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+      - claude/great-tesla-w2819e
+  workflow_dispatch:
+
+jobs:
+  db-smoke-test:
+    name: PostgreSQL 16 + pgvector smoke test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: km
+          POSTGRES_PASSWORD: km_ci_only
+          POSTGRES_DB: km
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U km -d km"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=12
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Ensure psql client is available
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+          psql --version
+
+      - name: Run migrations, seed, and smoke tests
+        env:
+          PGPASSWORD: km_ci_only
+        run: |
+          for f in db/migrations/*.sql db/seed/*.sql; do
+            echo ">> $f"
+            psql -h 127.0.0.1 -p 5432 -U km -d km -v ON_ERROR_STOP=1 -f "$f"
+          done
+          echo ">> db/tests/smoke.sql"
+          psql -h 127.0.0.1 -p 5432 -U km -d km -v ON_ERROR_STOP=1 -f db/tests/smoke.sql
+
+  eval-and-docs-check:
+    name: Eval scorer & SRS validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run BOOT-02 eval scorer
+        run: |
+          python3 eval/boot02-extraction/score.py eval/boot02-extraction/runs/2026-11-03-large-v1
+          python3 eval/boot02-extraction/score.py eval/boot02-extraction/runs/2026-11-03-small-v1
+
+      - name: Validate requirements.md IDs and stages
+        run: |
+          python3 - <<'EOF'
+          import re
+          import sys
+          from collections import Counter
+
+          with open("docs/01-requirements/requirements.md", encoding="utf-8") as f:
+              text = f.read()
+
+          rows = []
+          for lineno, line in enumerate(text.splitlines(), 1):
+              m = re.match(r"^\|\s*([A-Z]+-\d+[a-z]?)\s*\|(.*)\|\s*([MSC—-])\s*\|\s*([01abP—-]+)\s*\|$", line)
+              if m:
+                  rows.append((lineno, m.group(1), m.group(3), m.group(4)))
+
+          if not rows:
+              print("ERROR: No requirement rows parsed in docs/01-requirements/requirements.md")
+              sys.exit(1)
+
+          ids = [r[1] for r in rows]
+          dups = [k for k, v in Counter(ids).items() if v > 1]
+          if dups:
+              print(f"ERROR: Duplicate requirement IDs found: {dups}")
+              sys.exit(1)
+
+          valid_stages = {"0", "1a", "1b", "P"}
+          invalid = []
+          active = []
+          for lineno, req_id, prio, stage in rows:
+              if prio in ("—", "-") and stage in ("—", "-"):
+                  continue
+              if stage not in valid_stages:
+                  invalid.append((lineno, req_id, prio, stage))
+              else:
+                  active.append((req_id, prio, stage))
+
+          if invalid:
+              print(f"ERROR: Invalid stage values found: {invalid}")
+              sys.exit(1)
+
+          print(f"Total rows: {len(rows)}, Active: {len(active)}")
+          print("By stage:", dict(Counter(r[2] for r in active)))
+          print("By priority:", dict(Counter(r[1] for r in active)))
+          EOF

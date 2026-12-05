@@ -17,10 +17,17 @@
 - 使用情境 UC-01 導入建置；需求規格書 v0.3
 - 使用情境 UC-02 日常繳交；政策島視覺化參考討論；需求規格書 v0.4
 - 交接文件 HANDOFF.md（交給 Antigravity）；2026-12-05 討論紀錄（ISO 概念化提案、投資簡報）
+- ADR-0020（五階段重切：Phase 0、MVP-0 瘦身、MVP-1a／1b 拆分）、ADR-0021（ISO 概念骨架與分期啟用）；修訂 ADR-0019 狀態
+- 需求規格書 v0.5（依 ADR-0020 重標 `0`/`1a`/`1b`/`P` 階段、納入 6 條 ISO 需求、整併第 6 節為單一待決清單）
+- 專案計畫 v0.3（五階段路線、Gate 1／Gate 2、Spike #2 與風險 #9）
+- UC-01／UC-02 v0.2（確認預設做法並對齊 MVP-0 簡化範圍）
+- 重新分析與階段重規劃討論紀錄（`docs/discussions/2026-12-05-replan-and-phase-restructure.md`）
+- GitHub Actions CI（`.github/workflows/ci.yml`：PostgreSQL 16 + pgvector 冒煙測試、BOOT-02 評分與 SRS 檢查）與遠端 `main` 分支
 
 ### 變更
 - 文件依 ISO/IEC 29110 生命週期重整至 `docs/00-project` ～ `docs/09-quality`
 - `docker-compose.yml` 移至 `deploy/docker-compose.dev.yml`；`scripts/` 改名為 `tools/`
+- 需求追溯矩陣與資料夾結構文件（v0.2）同步對齊 ADR-0020
 
 ### 備註
-- 資料模型仍為 v0.1 草稿，v0.2 的修訂項目列於 `docs/03-design/data-model.md`
+- 資料模型仍為 v0.1 草稿，v0.2 的修訂項目已擴充至 25 項（列於 `docs/03-design/data-model.md`），待 UC-03～05 定稿後一次實作 `0002` migration
