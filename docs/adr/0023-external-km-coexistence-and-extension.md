@@ -2,7 +2,7 @@
 
 | 項目 | 內容 |
 |---|---|
-| 狀態 | 已採納 |
+| 狀態 | 已暫緩（轉列長期願景，見 [ADR-0024](0024-pivot-single-disease-cert-graph-engine.md)） |
 | 日期 | 2026-12-05 |
 | 相關需求 | DCT-01、DCT-12、TASK-12、INT-01～04、DOC-01、DOC-04 |
 | 取代／修訂 | 擴充 [ADR-0004](0004-overlay-and-immutable-archive.md)、[ADR-0012](0012-document-control-modes.md)；調整 DCT-12 階段（`P` → `1a`） |

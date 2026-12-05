@@ -110,7 +110,48 @@ jobs:
               print(f"ERROR: Invalid stage values found: {invalid}")
               sys.exit(1)
 
-          print(f"Total rows: {len(rows)}, Active: {len(active)}")
-          print("By stage:", dict(Counter(r[2] for r in active)))
-          print("By priority:", dict(Counter(r[1] for r in active)))
+          print(f"v1 Total rows: {len(rows)}, Active: {len(active)}")
+          print("v1 By stage:", dict(Counter(r[2] for r in active)))
+          print("v1 By priority:", dict(Counter(r[1] for r in active)))
+          EOF
+
+      - name: Validate v2 disease-cert SRS and CKD domain pack
+        run: |
+          python3 - <<'EOF'
+          import re
+          import sys
+          from collections import Counter
+          from pathlib import Path
+
+          v2_text = Path("docs/01-requirements/requirements-v2-disease-cert.md").read_text(encoding="utf-8")
+          rows = []
+          for lineno, line in enumerate(v2_text.splitlines(), 1):
+              m = re.match(r"^\|\s*([A-Z]+-\d+[a-z]?)\s*\|(.*)\|\s*([MSC])\s*\|\s*(M1|M2|V)\s*\|$", line)
+              if m:
+                  rows.append((lineno, m.group(1), m.group(3), m.group(4)))
+
+          if not rows:
+              print("ERROR: No requirement rows parsed in requirements-v2-disease-cert.md")
+              sys.exit(1)
+
+          ids = [r[1] for r in rows]
+          dups = [k for k, v in Counter(ids).items() if v > 1]
+          if dups:
+              print(f"ERROR: Duplicate v2 requirement IDs found: {dups}")
+              sys.exit(1)
+
+          print(f"v2 Total active rows: {len(rows)}")
+          print("v2 By stage:", dict(Counter(r[3] for r in rows)))
+          print("v2 By priority:", dict(Counter(r[2] for r in rows)))
+
+          ckd_yaml = Path("domain_packs/healthcare/ckd-cert/framework.example.yaml").read_text(encoding="utf-8")
+          for forbidden in ("\n        body_text:", "\n      body_text:", "\n  body_text:"):
+              if forbidden in ckd_yaml:
+                  print("ERROR: Copyright guard failed: body_text found in CKD summary pack")
+                  sys.exit(1)
+          for required in ("text_policy: summary", "chapters:", "standards:", "criteria_guide:"):
+              if required not in ckd_yaml:
+                  print(f"ERROR: Missing required key in CKD YAML: {required}")
+                  sys.exit(1)
+          print("CKD domain pack copyright & structure check PASSED.")
           EOF

@@ -1,0 +1,125 @@
+# 示範用慢性腎臟病（CKD）照護品質認證框架骨架
+# 嚴守 ADR-0003：text_policy = summary，嚴禁包含官方評鑑條文原文（禁止 body_text 欄位）。
+# 所有 criteria_guide 與 typical_evidence 皆為自撰示範指引，供 Sprint 1 seed 與 LLM 反推定位使用。
+
+framework:
+  code: DEMO-CKD-CERT
+  name: 慢性腎臟病照護品質認證（示範結構）
+  publisher: 示範醫療領域套件（非官方原文）
+  kind: disease_certification
+  text_policy: summary
+  version_label: "2026-demo"
+  source_note: "自撰示範結構與評核指引，僅供系統開發、黃金測試集與功能驗證使用"
+
+chapters:
+  - code: "1"
+    title: "跨專業照護團隊組織與運作"
+    standards:
+      - code: "1.1"
+        title: "組織架構與跨專業團隊權責分工"
+        is_mandatory: true
+        criteria_guide: "檢視是否成立專責 CKD 照護團隊，包含腎臟科醫師、CKD 個管師、營養師、藥師等跨職類成員名冊與明確執掌，並由高層核定。"
+        expected_pdca: ["P", "D"]
+        typical_evidence:
+          - "CKD 跨專業照護團隊設置辦法或組織章程（P）"
+          - "最新團隊成員名單、職掌表與資格證照清冊（D）"
+      - code: "1.2"
+        title: "定期跨團隊會議與溝通追蹤機制"
+        is_mandatory: true
+        criteria_guide: "檢視是否依規定頻率召開跨專業團隊會議，紀錄應涵蓋日期、跨職類出席簽到、前次決議追蹤、收案與指標討論及核定紀錄。"
+        expected_pdca: ["P", "D", "C"]
+        typical_evidence:
+          - "團隊會議召開規範（P）"
+          - "各季跨團隊會議紀錄與簽到表（D）"
+      - code: "1.3"
+        title: "團隊人員專業訓練與持續教育"
+        is_mandatory: false
+        criteria_guide: "檢視照護團隊成員之 CKD 相關在職教育訓練計畫、受訓時數統計與課後評估紀錄。"
+        expected_pdca: ["P", "D"]
+        typical_evidence:
+          - "年度教育訓練計畫（P）"
+          - "人員教育訓練時數清冊與簽到／測驗紀錄（D）"
+
+  - code: "2"
+    title: "臨床照護路徑與分期個案管理"
+    standards:
+      - code: "2.1"
+        title: "早期篩檢、轉介與收案標準作業流程"
+        is_mandatory: true
+        criteria_guide: "檢視是否訂定明確的 CKD 篩檢（eGFR / UACR）及院內外轉介收案標準作業規範，並有實際收案名冊與及時收案紀錄佐證。"
+        expected_pdca: ["P", "D"]
+        typical_evidence:
+          - "CKD 篩檢、轉介與收案標準作業程序 SOP（P）"
+          - "收案登記清冊與跨科轉介追蹤紀錄（D）"
+      - code: "2.2"
+        title: "依分期訂定臨床照護路徑與定期追蹤"
+        is_mandatory: true
+        criteria_guide: "檢視是否依據 CKD 期別（含初期與晚期 Pre-ESRD）建置臨床照護路徑與定期檢驗／回診追蹤頻率規範，並能從病歷或個案追蹤表看出依循執行。"
+        expected_pdca: ["P", "D"]
+        typical_evidence:
+          - "CKD 各分期臨床照護路徑與追蹤作業指引（P）"
+          - "個案分期追蹤紀錄表與異常檢驗追蹤明細（D）"
+      - code: "2.3"
+        title: "用藥安全整合與腎毒性風險評估"
+        is_mandatory: true
+        criteria_guide: "檢視是否訂有用藥劑量調整及腎毒性藥物（如 NSAIDs、顯影劑）預警防護規範，並由藥師／醫師進行用藥整合與評估紀錄。"
+        expected_pdca: ["P", "D", "C"]
+        typical_evidence:
+          - "腎功能不全用藥調整與顯影劑腎病變預防作業規範（P）"
+          - "藥師用藥整合紀錄與警示攔截統計表（D/C）"
+      - code: "2.4"
+        title: "整合共病照護與腎臟替代療法準備"
+        is_mandatory: false
+        criteria_guide: "檢視糖尿病／高血壓等共病管理指引，以及第 4–5 期病人醫病共享決策（SDM）與透析通路及時準備紀錄。"
+        expected_pdca: ["P", "D", "C"]
+        typical_evidence:
+          - "共病照護與晚期 CKD 醫病共享決策（SDM）作業規範（P）"
+          - "SDM 執行紀錄、血管通路或腹膜透析植管及時率報表（D/C）"
+
+  - code: "3"
+    title: "以病人為中心之衛教與自我照護賦能"
+    standards:
+      - code: "3.1"
+        title: "個別化護理與營養衛教流程及教材"
+        is_mandatory: true
+        criteria_guide: "檢視是否依分期提供系統化護理指導與低蛋白／限磷鉀營養衛教，具備定期審視版次之衛教單張或教材，並有衛教執行及成效評值紀錄。"
+        expected_pdca: ["P", "D"]
+        typical_evidence:
+          - "CKD 護理與營養衛教作業流程及多語／圖文衛教單張（P）"
+          - "衛教指導紀錄與認知前後測成效統計（D）"
+      - code: "3.2"
+        title: "個案追蹤關懷、失聯追回與滿意度評估"
+        is_mandatory: false
+        criteria_guide: "檢視未依約回診病人之追蹤關懷機制、失聯追回率，以及病人／家屬對照護服務之滿意度調查與檢討改善。"
+        expected_pdca: ["P", "D", "C", "A"]
+        typical_evidence:
+          - "未按期回診個案追蹤規範（P）"
+          - "電話訪視／失聯追蹤紀錄與年度病人滿意度調查分析報告（D/C）"
+
+  - code: "4"
+    title: "品質指標監測與持續改善（PDCA）"
+    standards:
+      - code: "4.1"
+        title: "核心臨床與照護品質指標定義與定期監測"
+        is_mandatory: true
+        criteria_guide: "檢視是否明確定義各項核心品質指標（如收案率、完整追蹤率、血壓／糖化血色素達標率、eGFR 下降延緩、SDM 完成率、緊急透析比率），具備分子分母定義、閾值與逐季／逐月趨勢統計。"
+        expected_pdca: ["P", "C"]
+        typical_evidence:
+          - "CKD 品質指標定義書與閾值設定一覽表（P）"
+          - "季／年度品質指標監測簡報或 Excel 統計報表（C）"
+      - code: "4.2"
+        title: "指標異常檢討與品質改善專案執行（PDCA 閉環）"
+        is_mandatory: true
+        criteria_guide: "檢視當品質指標低於閾值或呈現負向趨勢時，是否進行根因檢討並啟動品質改善方案（QIP / RCA），且具備改善前後指標對比與效果維持證據。"
+        expected_pdca: ["C", "A"]
+        typical_evidence:
+          - "品質改善專案報告（QIP）或品管圈成果簡報（A）"
+          - "跨團隊會議針對指標異常之檢討決議與後續追蹤數據（C/A）"
+      - code: "4.3"
+        title: "跨年度成果比較與標準化回饋修正"
+        is_mandatory: false
+        criteria_guide: "檢視改善方案成功後是否回饋修正原有臨床路徑或作業規範（標準化），並呈現跨年度（如近 2–3 年）照護成效趨勢。"
+        expected_pdca: ["P", "C", "A"]
+        typical_evidence:
+          - "依改善成果修訂新版 SOP 之對照紀錄（P/A）"
+          - "近年度 CKD 照護品質綜合成果報告（C）"

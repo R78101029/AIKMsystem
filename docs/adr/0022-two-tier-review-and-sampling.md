@@ -2,7 +2,7 @@
 
 | 項目 | 內容 |
 |---|---|
-| 狀態 | 已採納 |
+| 狀態 | 已暫緩（轉列長期願景，見 [ADR-0024](0024-pivot-single-disease-cert-graph-engine.md)） |
 | 日期 | 2026-12-05 |
 | 相關需求 | REV-01～04、REV-06、SIGN-01、PDCA-03、SPEC-09 |
 | 取代／修訂 | 擴充 [ADR-0006](0006-ai-suggest-human-review.md)、[ADR-0016](0016-readiness-and-signoff.md)；調整 REV-04 階段（`P` → `1a`） |

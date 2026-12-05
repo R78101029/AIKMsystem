@@ -4,10 +4,12 @@
 |---|---|
 | 文件編號 | AIKM-REQ-001 |
 | 版次 | 0.6 |
-| 狀態 | 草稿（需求分析收斂中，尚未基準化） |
+| 狀態 | 已暫緩（轉列長期願景 Phase 2+，見 [ADR-0024](../adr/0024-pivot-single-disease-cert-graph-engine.md)；現行活躍 MVP 規格見 [requirements-v2-disease-cert.md](requirements-v2-disease-cert.md)） |
 | 日期 | 2026-12-05 |
 | 依據 | ISO/IEC 29110 SI.2 軟體需求分析 |
 | 來源 | [討論紀錄 2026-11-03](../discussions/2026-11-03-requirements-architecture.md)、[討論紀錄 2026-12-05 ISO 與交接](../discussions/2026-12-05-iso-pitch-handoff.md)、[討論紀錄 2026-12-05 重新規劃](../discussions/2026-12-05-replan-and-phase-restructure.md)、[討論紀錄 2026-12-05 審核分流與既有 KM 共存](../discussions/2026-12-05-review-tiers-external-km-uc03.md)、[架構決策](../adr/) |
+
+> **狀態導引（2026-12-05）**：依 [ADR-0024](../adr/0024-pivot-single-disease-cert-graph-engine.md)，MVP 已聚焦轉向「單一疾病認證（腎臟病）Graph 稽核與 Word 自評表引擎」（見 [AIKM-REQ-002](requirements-v2-disease-cert.md)）。本文件完整保留原全院性 KM 規劃作為長期願景參考。
 
 ## 0. 編號與標記規則
 

@@ -2,7 +2,7 @@
 
 | 項目 | 內容 |
 |---|---|
-| 狀態 | 已採納 |
+| 狀態 | 已暫緩（轉列長期願景，見 [ADR-0024](0024-pivot-single-disease-cert-graph-engine.md)） |
 | 日期 | 2026-12-05 |
 | 相關需求 | 全體需求之階段標記（`0`／`1a`／`1b`／`P`），詳見 [requirements.md v0.5](../01-requirements/requirements.md) |
 | 取代／修訂 | 修訂 [ADR-0019](0019-mvp0-scope.md)（MVP-0 範圍瘦身）；調整 [ADR-0012](0012-document-control-modes.md) 交付節奏（完整內建文管移至 MVP-1b） |

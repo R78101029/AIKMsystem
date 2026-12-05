@@ -3,8 +3,8 @@
 | 項目 | 內容 |
 |---|---|
 | 文件編號 | AIKM-DES-001 |
-| 版次 | 0.1（草稿；v0.2 的 28 項修訂見文末） |
-| 狀態 | 草稿 |
+| 版次 | 0.1（草稿；全院版 v0.2 28 項修訂轉列長期願景） |
+| 狀態 | v0.1 核心繼續復用；全院版擴充已暫緩（現行 v2 擴充見 [data-model-v2-disease-cert.md](data-model-v2-disease-cert.md)） |
 | 日期 | 2026-12-05 |
 
 實作：[`db/migrations/0001_knowledge_core.sql`](../../db/migrations/0001_knowledge_core.sql)　示範：[`db/seed/0001_demo.sql`](../../db/seed/0001_demo.sql)　測試：[`db/tests/smoke.sql`](../../db/tests/smoke.sql)

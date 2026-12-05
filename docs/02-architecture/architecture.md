@@ -4,9 +4,11 @@
 |---|---|
 | 文件編號 | AIKM-ARC-001 |
 | 版次 | 0.3 |
-| 狀態 | 草稿 |
+| 狀態 | 已暫緩（長期願景；現行活躍架構見 [architecture-v2-disease-cert.md](architecture-v2-disease-cert.md)） |
 | 日期 | 2026-12-05 |
 | 依據 | ISO/IEC 29110 SI.3 架構設計；[ADR 清單](../adr/README.md) |
+
+> **狀態導引（2026-12-05）**：依 [ADR-0024](../adr/0024-pivot-single-disease-cert-graph-engine.md)，現行 MVP 採極簡四層架構（見 [AIKM-ARC-002](architecture-v2-disease-cert.md)）；本文件保留作為未來全院性整合願景參考。
 
 ## 1. 六層架構
 

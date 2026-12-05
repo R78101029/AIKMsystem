@@ -27,11 +27,16 @@
 - 使用情境 UC-03 品管審核與稽核 v0.1（`docs/01-requirements/use-cases/UC-03-qc-review-and-audit.md`）
 - 需求規格書 v0.6（`REV-04` 與 `DCT-12` 提前至 1a、新增 `REV-06` 與 `INT-01～04`）、系統架構 v0.3、專案計畫 v0.4、討論紀錄 `2026-12-05-review-tiers-external-km-uc03.md`
 - 全流程互動式可執行 Demo 存檔（`docs/00-project/communications/2026-12-05-interactive-demo.html`：涵蓋辦法抽取、Browser Extension 側邊欄、二層人審分流、PDCA 閉環、CSV 匯出與著作權防線測試）
+- ADR-0024（產品聚焦轉向：單一疾病認證腎臟病 CKD Graph 稽核與 Word 自評表引擎）；將 ADR-0020／0022／0023 標記為暫緩（長期願景）
+- 需求規格書 v2（`docs/01-requirements/requirements-v2-disease-cert.md`，`AIKM-REQ-002`：28 條精簡需求 `M1=25`、`M2=3`）、系統架構 v2（`architecture-v2-disease-cert.md`）、資料模型設計 v2（`data-model-v2-disease-cert.md`）
+- 慢性腎臟病（CKD）認證領域套件骨架（`domain_packs/healthcare/ckd-cert/README.md` 與 `framework.example.yaml`，遵守 `text_policy=summary`）
+- 專案計畫 v0.5（6 週 3-Sprint MVP 路線）與架構轉向討論紀錄（`docs/discussions/2026-12-05-pivot-disease-cert-graph-engine.md`）
 
 ### 變更
 - 文件依 ISO/IEC 29110 生命週期重整至 `docs/00-project` ～ `docs/09-quality`
 - `docker-compose.yml` 移至 `deploy/docker-compose.dev.yml`；`scripts/` 改名為 `tools/`
-- 需求追溯矩陣與資料夾結構文件（v0.2）同步對齊 ADR-0020／0023
+- 需求追溯矩陣與資料夾結構文件（v0.3）同步更新；CI（`.github/workflows/ci.yml`）擴充驗證 v2 SRS 與 CKD 領域套件
+- 原全院性需求規格（`AIKM-REQ-001`）、架構（`AIKM-ARC-001`）與資料模型修訂清單（`AIKM-DES-001`）保留並標示為暫緩長期願景
 
 ### 備註
-- 資料模型仍為 v0.1 草稿，v0.2 的修訂項目已擴充至 28 項（列於 `docs/03-design/data-model.md`），待 UC-04～05 定稿後一次實作 `0002` migration
+- `db/migrations/0001_knowledge_core.sql` 維持不變；Sprint 1 將新增 `db/migrations/0002_disease_cert_v2.sql` 復用既有核心表並補上疾病認證專案與 Word 自評表支援
