@@ -11,6 +11,8 @@
 
 ## 目前階段：需求分析
 
+> **接手者請先讀 [HANDOFF.md](HANDOFF.md)**（2026-12-05 交接給 Antigravity）。
+
 | 文件 | 內容 |
 |---|---|
 | [需求規格書](docs/01-requirements/requirements.md) | 角色、功能需求、非功能需求（REQ 編號） |
