@@ -23,11 +23,14 @@
 - UC-01／UC-02 v0.2（確認預設做法並對齊 MVP-0 簡化範圍）
 - 重新分析與階段重規劃討論紀錄（`docs/discussions/2026-12-05-replan-and-phase-restructure.md`）
 - GitHub Actions CI（`.github/workflows/ci.yml`：PostgreSQL 16 + pgvector 冒煙測試、BOOT-02 評分與 SRS 檢查）與遠端 `main` 分支
+- ADR-0022（二層人審分流與風險分層抽樣）、ADR-0023（既有 KM 共存串連架構：三層同步轉接器＋瀏覽器擴充側邊欄）
+- 使用情境 UC-03 品管審核與稽核 v0.1（`docs/01-requirements/use-cases/UC-03-qc-review-and-audit.md`）
+- 需求規格書 v0.6（`REV-04` 與 `DCT-12` 提前至 1a、新增 `REV-06` 與 `INT-01～04`）、系統架構 v0.3、專案計畫 v0.4、討論紀錄 `2026-12-05-review-tiers-external-km-uc03.md`
 
 ### 變更
 - 文件依 ISO/IEC 29110 生命週期重整至 `docs/00-project` ～ `docs/09-quality`
 - `docker-compose.yml` 移至 `deploy/docker-compose.dev.yml`；`scripts/` 改名為 `tools/`
-- 需求追溯矩陣與資料夾結構文件（v0.2）同步對齊 ADR-0020
+- 需求追溯矩陣與資料夾結構文件（v0.2）同步對齊 ADR-0020／0023
 
 ### 備註
-- 資料模型仍為 v0.1 草稿，v0.2 的修訂項目已擴充至 25 項（列於 `docs/03-design/data-model.md`），待 UC-03～05 定稿後一次實作 `0002` migration
+- 資料模型仍為 v0.1 草稿，v0.2 的修訂項目已擴充至 28 項（列於 `docs/03-design/data-model.md`），待 UC-04～05 定稿後一次實作 `0002` migration

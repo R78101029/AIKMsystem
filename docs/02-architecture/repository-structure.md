@@ -38,7 +38,8 @@ AIKMsystem/
 │   │   └── monitor/             稽核監控
 │   ├── ai/                      AI 服務層：任務介面、路由、提示詞、呼叫紀錄
 │   ├── adapters/                轉接器
-│   │   ├── storage/  archive/  intake/  notify/  model/  auth/
+│   │   ├── storage/  external_km/  archive/  intake/  notify/  model/  auth/
+│   ├── extensions/              瀏覽器擴充側邊欄（ADR-0023）
 │   ├── api/                     對外 API
 │   └── web/                     使用介面
 │

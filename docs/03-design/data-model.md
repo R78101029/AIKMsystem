@@ -3,7 +3,7 @@
 | 項目 | 內容 |
 |---|---|
 | 文件編號 | AIKM-DES-001 |
-| 版次 | 0.1（草稿；v0.2 的 25 項修訂見文末） |
+| 版次 | 0.1（草稿；v0.2 的 28 項修訂見文末） |
 | 狀態 | 草稿 |
 | 日期 | 2026-12-05 |
 
@@ -104,7 +104,7 @@ ai_run ◄── 所有 AI 產出都回指；human_review ──► golden_case 
 
 統一追蹤於 [需求規格書第 6 節](../01-requirements/requirements.md#6-待決事項)（含 #9：評量項目拆 `criterion` 或放 `attrs`、向量維度 1024 複核；#1：燈號期間規則）。
 
-## v0.2 待修訂項目（依 2026-11-03 ～ 2026-12-05 決策，共 25 項）
+## v0.2 待修訂項目（依 2026-11-03 ～ 2026-12-05 決策，共 28 項）
 
 > 注：[`0001_knowledge_core.sql`](../../db/migrations/0001_knowledge_core.sql) 不修改。待 UC-03～05 定稿後，於 Phase 0 一次產出 `db/migrations/0002_knowledge_core_v02.sql` 並同步更新 `db/seed/` 與 `db/tests/smoke.sql`。
 
@@ -135,3 +135,6 @@ ai_run ◄── 所有 AI 產出都回指；human_review ──► golden_case 
 | 23 | 證據規格風險等級：`evidence_spec` 新增 `risk_level`（`high`／`medium`／`low`） | SPEC-09、ADR-0021 |
 | 24 | 稽核發現 ISO 分級與立即風險：`finding.grade` 支援可自訂對應之 `major_nc`／`minor_nc`／`observation`／`ofi`，並新增 `is_immediate_risk` 病安旗標 | PDCA-03、ADR-0021 |
 | 25 | 改善行動分級閉環與組織知識回流：`action_item` 補齊 `root_cause`、`corrective_action`、`verification_mode` 與 `promote_to_km` 標記 | PDCA-04、KM-01、ADR-0021 |
+| 26 | 二層人審分流與風險抽樣：`evidence_submission` 新增 `review_tier`（`unit_manager_only`／`qc_exception`／`qc_sample`），支援分層抽樣比例設定與品管每週負荷統計查詢 | REV-04、REV-06、ADR-0022、UC-03 |
+| 27 | 外部 KM 共存對映與能力宣告：`storage_connector.kind` 新增 `external_km_dropzone`／`external_km_ro_view`／`external_km_api` 與 `capabilities` JSONB；`artifact`／`artifact_version` 新增 `external_doc_key`、`deep_link_url`、`external_status` | INT-01、INT-02、DCT-12、ADR-0023 |
+| 28 | 瀏覽器擴充側邊欄來源與規則設定：`artifact_version.source` 新增 `browser_extension`；`setting` 支援院內 KM 網域白名單與可設定 DOM selector 規則 | INT-04、ADR-0023 |
