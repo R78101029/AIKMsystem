@@ -26,6 +26,7 @@
 - ADR-0022（二層人審分流與風險分層抽樣）、ADR-0023（既有 KM 共存串連架構：三層同步轉接器＋瀏覽器擴充側邊欄）
 - 使用情境 UC-03 品管審核與稽核 v0.1（`docs/01-requirements/use-cases/UC-03-qc-review-and-audit.md`）
 - 需求規格書 v0.6（`REV-04` 與 `DCT-12` 提前至 1a、新增 `REV-06` 與 `INT-01～04`）、系統架構 v0.3、專案計畫 v0.4、討論紀錄 `2026-12-05-review-tiers-external-km-uc03.md`
+- 全流程互動式可執行 Demo 存檔（`docs/00-project/communications/2026-12-05-interactive-demo.html`：涵蓋辦法抽取、Browser Extension 側邊欄、二層人審分流、PDCA 閉環、CSV 匯出與著作權防線測試）
 
 ### 變更
 - 文件依 ISO/IEC 29110 生命週期重整至 `docs/00-project` ～ `docs/09-quality`
