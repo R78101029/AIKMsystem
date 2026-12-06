@@ -3,9 +3,9 @@
 | 項目 | 內容 |
 |---|---|
 | 文件編號 | AIKM-DES-001 |
-| 版次 | 0.1（草稿；v0.2 的修訂項目見文末） |
-| 狀態 | 草稿 |
-| 日期 | 2026-11-03 |
+| 版次 | 0.1（草稿；全院版 v0.2 28 項修訂轉列長期願景） |
+| 狀態 | v0.1 核心繼續復用；全院版擴充已暫緩（現行 v2 擴充見 [data-model-v2-disease-cert.md](data-model-v2-disease-cert.md)） |
+| 日期 | 2026-12-05 |
 
 實作：[`db/migrations/0001_knowledge_core.sql`](../../db/migrations/0001_knowledge_core.sql)　示範：[`db/seed/0001_demo.sql`](../../db/seed/0001_demo.sql)　測試：[`db/tests/smoke.sql`](../../db/tests/smoke.sql)
 
@@ -101,11 +101,12 @@ ai_run ◄── 所有 AI 產出都回指；human_review ──► golden_case 
 - **全文檢索**：中文分詞方案（如 zhparser / pg_bigm）待評估，MVP-0 先靠向量＋關鍵字 ILIKE。
 
 ## 待確認問題
-1. 評鑑基準的「評量項目」與「評分說明」要拆到 `criterion` 層級，還是放 `attrs`？
-2. 燈號的期間是依日曆季／年，還是依評鑑週期（例如評鑑前 N 年）滾動？可能兩者都要。
-3. 單位（`org_unit`）以院內組織圖匯入，還是先手動維護？
 
-## v0.2 待修訂項目（依 2026-11-03 決策）
+統一追蹤於 [需求規格書第 6 節](../01-requirements/requirements.md#6-待決事項)（含 #9：評量項目拆 `criterion` 或放 `attrs`、向量維度 1024 複核；#1：燈號期間規則）。
+
+## v0.2 待修訂項目（依 2026-11-03 ～ 2026-12-05 決策，共 28 項）
+
+> 注：[`0001_knowledge_core.sql`](../../db/migrations/0001_knowledge_core.sql) 不修改。待 UC-03～05 定稿後，於 Phase 0 一次產出 `db/migrations/0002_knowledge_core_v02.sql` 並同步更新 `db/seed/` 與 `db/tests/smoke.sql`。
 
 | # | 修訂 | 來源 |
 |---|---|---|
@@ -124,5 +125,16 @@ ai_run ◄── 所有 AI 產出都回指；human_review ──► golden_case 
 | 13 | 條款準備度簽署與燈號並列 | SIGN-06 |
 | 14 | 稽核軌跡在資料庫層設為只能新增（撤銷 UPDATE／DELETE 權限，或用觸發器阻擋） | AUD-02 |
 | 15 | 頻率單位新增 `shift`（每班）；證據規格同時有「頻率」與「完成時限」（例：每季開會、會後 14 日內核定） | AIKM-TST-001 |
-| 16 | 新增「辦法問題」：抽取時發現的矛盾、不明確、缺漏，可以轉為文管修訂建議 | AIKM-TST-001、情境 1 |
-| 17 | 證據規格的適用單位：一份規格、多個單位各自產生 | 情境 1 |
+| 16 | 新增「辦法問題」：抽取時發現的矛盾、不明確、缺漏，可以轉為文管修訂建議 | AIKM-TST-001、UC-01 |
+| 17 | 證據規格的適用單位：一份規格、多個單位各自產生 | UC-01 |
+| 18 | 任務指派人與人員異動轉移：`evidence_task` 新增 `assignee_person_id` 與指派／轉移紀錄 | TASK-13、UC-02 |
+| 19 | 本期無紀錄申報：`evidence_task` 狀態增加 `no_record_declared`，紀錄申報理由與主管認可資訊 | TASK-14、UC-02 |
+| 20 | 證據與檔案／任務解耦：新增 `evidence_submission`、`evidence_submission_file`、`evidence_submission_task`，取代 `evidence_item` 綁定單一 `artifact_version_id` 的限制，一次支援一筆證據多檔案與一證據對多任務 | TASK-15、TASK-17、UC-02 |
+| 21 | AI 未過檢附說明送出：`evidence_submission` 新增 `ai_passed` 旗標與 `override_reason`，供主管審核時特別標示 | TASK-16、UC-02 |
+| 22 | 事件觸發型證據燈號結構：`compliance_status` 支援依事件紀錄時限達成率與要素完整率計算（不綁死固定週期） | DASH-10、UC-02 |
+| 23 | 證據規格風險等級：`evidence_spec` 新增 `risk_level`（`high`／`medium`／`low`） | SPEC-09、ADR-0021 |
+| 24 | 稽核發現 ISO 分級與立即風險：`finding.grade` 支援可自訂對應之 `major_nc`／`minor_nc`／`observation`／`ofi`，並新增 `is_immediate_risk` 病安旗標 | PDCA-03、ADR-0021 |
+| 25 | 改善行動分級閉環與組織知識回流：`action_item` 補齊 `root_cause`、`corrective_action`、`verification_mode` 與 `promote_to_km` 標記 | PDCA-04、KM-01、ADR-0021 |
+| 26 | 二層人審分流與風險抽樣：`evidence_submission` 新增 `review_tier`（`unit_manager_only`／`qc_exception`／`qc_sample`），支援分層抽樣比例設定與品管每週負荷統計查詢 | REV-04、REV-06、ADR-0022、UC-03 |
+| 27 | 外部 KM 共存對映與能力宣告：`storage_connector.kind` 新增 `external_km_dropzone`／`external_km_ro_view`／`external_km_api` 與 `capabilities` JSONB；`artifact`／`artifact_version` 新增 `external_doc_key`、`deep_link_url`、`external_status` | INT-01、INT-02、DCT-12、ADR-0023 |
+| 28 | 瀏覽器擴充側邊欄來源與規則設定：`artifact_version.source` 新增 `browser_extension`；`setting` 支援院內 KM 網域白名單與可設定 DOM selector 規則 | INT-04、ADR-0023 |

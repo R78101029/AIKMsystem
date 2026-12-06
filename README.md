@@ -1,32 +1,27 @@
-# AIKMsystem · 評鑑導向 KM＋AI 稽核系統
+# AIKMsystem · 疾病認證 Graph 稽核與自評表引擎
 
-醫療機構「標準框架導向」的知識管理與 AI 稽核覆蓋層。
+以**單一疾病照護品質認證（首波：腎臟病 CKD）**為切入點，專科團隊（3–5 人）**無須取代既有 KM 或整合全院 IT**，直接上傳既有文件，由 LLM 反推定位、建立知識圖譜（Graph），並完成兩大核心工作：
 
-- 以**條款**為錨點，以**證據規格**為翻譯層，把「辦法（P）→ 應產生的紀錄（D/C）→ 實際紀錄」串起來。
-- AI 負責歸類、要素完整性檢查，以及辦法與紀錄的一致性稽核。
-- 輸出燈號、準備度與一鍵佐證清單。
-- 導入時，由 Agent 從辦法中自動整理出文件架構，取代逐單位訪談。
+1. **沿 Graph 深度稽核**：自動抓出條款缺口、PDCA 斷鏈、跨期缺漏與辦法／紀錄一致性矛盾（必附原文頁碼出處）。
+2. **零幻覺 Word（`.docx`）自評表撰寫**：匯入空白 `.docx` 自評表範本，依已確認之 Graph 證據撰寫附 `[佐證編號 p.頁碼]` 之自評草稿，證據不足標註 `【待補證據】`，定稿後一鍵回填原 `.docx` 表格並打包佐證清單。
 
-痛點在 **D（執行）與 C（查核）**，不是 P（寫規章）。
-
-## 目前階段：需求分析
-
-> **接手者請先讀 [HANDOFF.md](HANDOFF.md)**（2026-12-05 交接給 Antigravity）。
+## 目前階段：v2 設計定案，準備進入 Sprint 1 實作（[ADR-0024](docs/adr/0024-pivot-single-disease-cert-graph-engine.md)）
 
 | 文件 | 內容 |
 |---|---|
-| [需求規格書](docs/01-requirements/requirements.md) | 角色、功能需求、非功能需求（REQ 編號） |
-| [系統架構](docs/02-architecture/architecture.md) | 六層架構、轉接器、模組 |
-| [架構決策紀錄](docs/adr/README.md) | ADR-0001～0019 |
-| [專案計畫](docs/00-project/project-plan.md) | 里程碑、下一步、風險 |
-| [市場與競品分析](docs/00-project/market-analysis.md) | 台灣同類產品、差異化、法規趨勢（內部文件） |
-| [討論紀錄](docs/discussions/) | 依日期整理 |
+| **[需求規格書 v2（現行 MVP）](docs/01-requirements/requirements-v2-disease-cert.md)** | `AIKM-REQ-002`：28 條精簡需求（M1 25 條、M2 3 條） |
+| **[系統架構 v2（現行 MVP）](docs/02-architecture/architecture-v2-disease-cert.md)** | `AIKM-ARC-002`：極簡四層架構、Bottom-Up 資料流、5 大 AI 任務 |
+| **[資料模型設計 v2（現行 MVP）](docs/03-design/data-model-v2-disease-cert.md)** | `AIKM-DES-002`：復用 `0001` 核心表＋`0002` 5 組精簡表設計 |
+| **[腎臟病認證領域套件骨架](domain_packs/healthcare/ckd-cert/README.md)** | `DEMO-CKD-CERT` 4 大構面、12 項示範基準與自撰評核指引 |
+| [專案計畫](docs/00-project/project-plan.md) | 6 週 3-Sprint 路線與風險（v0.5） |
+| [架構決策紀錄](docs/adr/README.md) | ADR-0001～0024 |
+| [討論紀錄](docs/discussions/) | 依日期整理（含 [2026-12-05 架構轉向紀錄](docs/discussions/2026-12-05-pivot-disease-cert-graph-engine.md)） |
 | [開發程序](docs/09-quality/development-process.md) | ISO/IEC 29110 |
 | [資料夾結構](docs/02-architecture/repository-structure.md) | 程式庫結構說明 |
-| [交接摘要](docs/00-project/handoff.md) | 專案起點 |
-| [對外溝通紀錄](docs/00-project/communications/README.md) | 給院內單位的說明資料存檔（含系統示意頁） |
+| [對外溝通紀錄](docs/00-project/communications/README.md) | 示意頁與互動 Demo 存檔 |
+| [全院性 KM 規劃（長期願景／已暫緩）](docs/01-requirements/requirements.md) | 原 `AIKM-REQ-001`（168 條），保留待疾病認證跑通後重估 |
 
-## 快速驗證資料模型（v0.1 草稿）
+## 快速驗證資料模型（`0001` 核心底座）
 
 需要本機已安裝 PostgreSQL 16 與 pgvector：
 
@@ -36,10 +31,12 @@
 
 使用 Docker 的方式見[部署文件](docs/06-deployment/deployment.md)。
 
-## 里程碑
+## 里程碑（[ADR-0024](docs/adr/0024-pivot-single-disease-cert-graph-engine.md)）
 
-| 階段 | 工作量 | 內容 |
+| 階段 | 時程 | 內容 |
 |---|---|---|
-| MVP-0 | 約 2 人月 | 匯入辦法 → 證據規格 → 任務 → 上傳 → AI 檢查與一致性稽核 → 人審 → 燈號，使用模擬資料 |
-| MVP-1 | 待重估 | 安南免費試點：文管、簽核、導入與監控 Agent、O365、OIDC |
-| 產品版 | 待重估 | 多院、跨框架、其他轉接器 |
+| Sprint 1 | 第 1–2 週 | `0002` 資料模型＋`ckd-cert` 匯入＋FastAPI 骨架＋PDF/DOCX/PPTX/XLSX 解析與個資遮蔽 |
+| Sprint 2 | 第 3–4 週 | LLM 定性、反推定位與建圖＋CKD 黃金測試集評測＋覆蓋矩陣與 Ego Graph 編修介面 |
+| Sprint 3 | 第 5–6 週 | 圖譜稽核（缺口／PDCA 斷鏈／P-D 一致性）＋空白 `.docx` 解析、零幻覺自評草稿、並排審修與回填匯出 |
+| M2 | 試用回饋後 | 掃描 OCR 與圖表擷取（`ING-03`）、模擬委員 Tracer 追問（`GAUD-04`）、多疾病領域套件擴充（`CERT-03`） |
+| V（長期願景） | 待重估 | 全院性 KM 覆蓋層與既有 KM 串連（見 `AIKM-REQ-001`） |
