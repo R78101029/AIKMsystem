@@ -31,12 +31,15 @@
 - 需求規格書 v2（`docs/01-requirements/requirements-v2-disease-cert.md`，`AIKM-REQ-002`：28 條精簡需求 `M1=25`、`M2=3`）、系統架構 v2（`architecture-v2-disease-cert.md`）、資料模型設計 v2（`data-model-v2-disease-cert.md`）
 - 慢性腎臟病（CKD）認證領域套件骨架（`domain_packs/healthcare/ckd-cert/README.md` 與 `framework.example.yaml`，遵守 `text_policy=summary`）
 - 專案計畫 v0.5（6 週 3-Sprint MVP 路線）與架構轉向討論紀錄（`docs/discussions/2026-12-05-pivot-disease-cert-graph-engine.md`）
+- 2026-12-06 使用者旅程檢視討論紀錄（`docs/discussions/2026-12-06-v2-user-journey-review.md`）與腎臟病認證工作流使用情境 `UC-V2-01`（`docs/01-requirements/use-cases/UC-V2-01-ckd-cert-workflow.md`）
+- 需求規格書 v2 `1.0`（`AIKM-REQ-002` 納入 8 項使用者旅程修訂，共 30 條：`M1=28`［24 M / 4 S］、`M2=2`［2 S］；新增 `ING-05` 跨職類簡易收件與 `SA-06` 實地訪查 1 秒原頁調閱，並將輕量模擬追問 `GAUD-04` 提前至 M1）
 
 ### 變更
 - 文件依 ISO/IEC 29110 生命週期重整至 `docs/00-project` ～ `docs/09-quality`
 - `docker-compose.yml` 移至 `deploy/docker-compose.dev.yml`；`scripts/` 改名為 `tools/`
 - 需求追溯矩陣與資料夾結構文件（v0.3）同步更新；CI（`.github/workflows/ci.yml`）擴充驗證 v2 SRS 與 CKD 領域套件
 - 原全院性需求規格（`AIKM-REQ-001`）、架構（`AIKM-ARC-001`）與資料模型修訂清單（`AIKM-DES-001`）保留並標示為暫緩長期願景
+- 系統架構 v2（`AIKM-ARC-002 v0.2`，擴充為 6 大 AI 任務）、資料模型設計 v2（`AIKM-DES-002 v0.2`）、專案計畫（`v0.6`）、需求追溯矩陣（`v0.3`）與 `README.md` 同步對齊 `AIKM-REQ-002 v1.0`
 
 ### 備註
 - `db/migrations/0001_knowledge_core.sql` 維持不變；Sprint 1 將新增 `db/migrations/0002_disease_cert_v2.sql` 復用既有核心表並補上疾病認證專案與 Word 自評表支援
