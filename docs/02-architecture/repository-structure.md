@@ -2,9 +2,9 @@
 
 | 項目 | 內容 |
 |---|---|
-| 版次 | 0.3 |
-| 狀態 | 已確認（2026-12-05 依 ADR-0024 調整現行活躍焦點） |
-| 日期 | 2026-12-05 |
+| 版次 | 0.4 |
+| 狀態 | 已確認（2026-12-06 Sprint 1 建立 `src/` 與 `tests/`） |
+| 日期 | 2026-12-06 |
 
 標示 ✅ 的資料夾已經建立；標示 ⏳ 的資料夾在開始實作時才建立，避免出現空資料夾。
 
@@ -13,6 +13,7 @@ AIKMsystem/
 ├── README.md                    專案入口
 ├── CHANGELOG.md            ✅   版本變更紀錄
 ├── CLAUDE.md                    AI 助手協作規則
+├── pyproject.toml               Python 套件與 pytest 設定
 │
 ├── docs/                   ✅   文件（依 ISO/IEC 29110 生命週期編號）
 │   ├── 00-project/              專案計畫、交接摘要、合規檢核表
@@ -28,12 +29,12 @@ AIKMsystem/
 │   ├── adr/                     架構決策紀錄（ADR-0001～0024）
 │   └── discussions/             討論紀錄（依日期命名）
 │
-├── src/                    ⏳   程式碼（Sprint 1 起建置 v2 四層架構）
-│   ├── core/                    疾病認證核心：解析去識別、反推定位建圖、圖譜稽核、.docx 自評表引擎
-│   ├── ai/                      AI 服務層：五大任務介面、OpenAI 相容轉接器、提示詞與呼叫紀錄
-│   ├── adapters/                檔案儲存與文件解析／匯出轉接器
+├── src/                    ✅   程式碼（Sprint 1 四層底座已建置）
+│   ├── core/                    疾病認證核心：開案盤點、白名單去識別、新舊版偵測、入庫編排與儲存庫
+│   ├── ai/                      AI 服務層：六大任務介面、OpenAI 相容端點設定（Sprint 2 接續實作）
+│   ├── adapters/                檔案儲存、PDF/DOCX/PPTX/XLSX/MD 解析、輕量 OCR 與 Postgres 連線
 │   ├── api/                     FastAPI 介面
-│   └── web/                     輕量介面（覆蓋矩陣、Ego Graph、並排自評編輯器）
+│   └── web/                     輕量介面（⏳ Sprint 2 建置：覆蓋矩陣、Ego Graph、並排自評編輯器）
 │
 ├── domain_packs/           ✅   領域套件（內容資產，有獨立的版本）
 │   └── healthcare/
@@ -41,9 +42,9 @@ AIKMsystem/
 │
 ├── db/                     ✅   資料庫遷移腳本、示範資料、SQL 測試
 ├── eval/                   ✅   AI 黃金測試集（只放去識別化資料或模擬資料）與評測腳本
-├── tests/                  ⏳   單元測試／整合測試／端對端測試
+├── tests/                  ✅   單元測試／API 測試／PostgreSQL 整合測試
 ├── deploy/                 ✅   容器設定、安裝腳本、環境範本
-├── tools/                  ✅   開發輔助腳本
+├── tools/                  ✅   開發輔助腳本與合成 CKD 測試資料產生器
 └── .github/                ✅   PR 範本、Issue 範本、CI 工作流程（`.github/workflows/ci.yml`）
 ```
 
