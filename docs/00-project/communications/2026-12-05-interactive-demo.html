@@ -1,0 +1,2324 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIKM 評鑑稽核覆蓋層 · 互動式執行 Demo</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script>
+    (function ensureStandaloneThemeTokens() {
+      function applyFallback() {
+        var root = document.documentElement;
+        var currentBg = getComputedStyle(root).getPropertyValue('--background').trim();
+        if (currentBg) return;
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var tokens = dark ? {
+          '--background': '#0f161c',
+          '--content': '#141d25',
+          '--card': '#18232c',
+          '--sidebar': '#121a21',
+          '--border': '#2b3946',
+          '--card-border': '#283642',
+          '--foreground': '#e6edf3',
+          '--muted-foreground': '#94a6b5',
+          '--placeholder': '#697c8c',
+          '--code-foreground': '#cbd5e1',
+          '--primary': '#2d7db3',
+          '--primary-foreground': '#ffffff',
+          '--secondary': '#21303d',
+          '--secondary-foreground': '#dce6ee',
+          '--accent': '#68b0e3',
+          '--link': '#68b0e3',
+          '--success': '#3fb978',
+          '--warning': '#e3b341',
+          '--error': '#e56b5f',
+          '--chart-1': '#68b0e3',
+          '--chart-2': '#3fb978',
+          '--chart-3': '#e3b341',
+          '--chart-4': '#e56b5f',
+          '--chart-5': '#8b99a6',
+          '--chart-6': '#4ea399'
+        } : {
+          '--background': '#f4f6f8',
+          '--content': '#eef2f5',
+          '--card': '#ffffff',
+          '--sidebar': '#f8fafb',
+          '--border': '#d3dde5',
+          '--card-border': '#dce4eb',
+          '--foreground': '#17232e',
+          '--muted-foreground': '#566776',
+          '--placeholder': '#7d8e9c',
+          '--code-foreground': '#273847',
+          '--primary': '#1b5b87',
+          '--primary-foreground': '#ffffff',
+          '--secondary': '#e7eef3',
+          '--secondary-foreground': '#1e2e3b',
+          '--accent': '#1b5b87',
+          '--link': '#1b5b87',
+          '--success': '#1f7a49',
+          '--warning': '#9c6b00',
+          '--error': '#b9382c',
+          '--chart-1': '#1b5b87',
+          '--chart-2': '#1f7a49',
+          '--chart-3': '#9c6b00',
+          '--chart-4': '#b9382c',
+          '--chart-5': '#64748b',
+          '--chart-6': '#1f7f75'
+        };
+        Object.keys(tokens).forEach(function (k) {
+          root.style.setProperty(k, tokens[k]);
+        });
+      }
+      applyFallback();
+      if (window.matchMedia) {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.addEventListener) mq.addEventListener('change', applyFallback);
+      }
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .clause-highlight {
+      outline: 2px solid var(--warning);
+      background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+      transition: background-color 0.25s ease;
+    }
+    .soft-ok { background-color: color-mix(in srgb, var(--success) 13%, transparent); color: var(--success); border-color: color-mix(in srgb, var(--success) 35%, transparent); }
+    .soft-warn { background-color: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 35%, transparent); }
+    .soft-bad { background-color: color-mix(in srgb, var(--error) 13%, transparent); color: var(--error); border-color: color-mix(in srgb, var(--error) 35%, transparent); }
+    .soft-info { background-color: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--accent); border-color: color-mix(in srgb, var(--primary) 30%, transparent); }
+    .soft-muted { background-color: var(--secondary); color: var(--muted-foreground); border-color: var(--border); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 text-sm leading-relaxed">
+
+  <!-- Toast Stack -->
+  <div id="toast-root" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">AIKM 評鑑稽核覆蓋層 · 互動式執行 Demo</h1>
+          <span class="text-xs px-2 py-0.5 rounded border soft-info font-medium">SRS v0.6 · 模擬資料</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">示範醫療機構「條款為錨 × 證據規格為翻譯層 × 二層人審 × 既有 KM 共存」全流程</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-3 text-xs border border-[var(--border)] bg-[var(--content)] rounded px-3 py-1.5">
+          <div>
+            <span class="text-[var(--muted-foreground)]">總準備度</span>
+            <strong id="hdr-readiness" class="ml-1 font-mono tabular-nums text-sm">--%</strong>
+          </div>
+          <span class="text-[var(--border)]">|</span>
+          <div>
+            <span class="text-[var(--muted-foreground)]">品管待審例外</span>
+            <strong id="hdr-qc-pending" class="ml-1 font-mono tabular-nums text-sm">0</strong>
+          </div>
+          <span class="text-[var(--border)]">|</span>
+          <div>
+            <span class="text-[var(--muted-foreground)]">WORM 副本</span>
+            <strong id="hdr-archives" class="ml-1 font-mono tabular-nums text-sm">0</strong>
+          </div>
+        </div>
+        <button id="btn-reset-demo" type="button" class="text-xs px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer font-medium">
+          重置 Demo 狀態
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav aria-label="Demo 流程頁籤" class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto whitespace-nowrap border-t border-[var(--card-border)]">
+      <button type="button" data-tab="boot" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 cursor-pointer">① 導入建置（BOOT-02）</button>
+      <button type="button" data-tab="submit" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 cursor-pointer">② 承辦繳交 &amp; KM 擴充側邊欄</button>
+      <button type="button" data-tab="review" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 cursor-pointer">③ 二層人審（主管／2 位品管）</button>
+      <button type="button" data-tab="dashboard" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 cursor-pointer">④ 燈號準備度 &amp; 佐證清單</button>
+      <button type="button" data-tab="audit" class="tab-btn px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 cursor-pointer">⑤ 稽核軌跡 &amp; 防線測試</button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="app-main" class="max-w-7xl mx-auto px-4 py-5 space-y-5"></main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Pure JS SHA-256 (works offline / file:// / sandbox) ----------
+      function sha256(str) {
+        var bytes = new TextEncoder().encode(String(str));
+        var K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        var bitLen = bytes.length * 8;
+        var padLen = ((bytes.length + 9 + 63) & ~63);
+        var buf = new Uint8Array(padLen);
+        buf.set(bytes);
+        buf[bytes.length] = 0x80;
+        var dv = new DataView(buf.buffer);
+        dv.setUint32(padLen - 4, bitLen >>> 0, false);
+        dv.setUint32(padLen - 8, Math.floor(bitLen / 4294967296), false);
+
+        var w = new Uint32Array(64);
+        function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+        for (var i = 0; i < padLen; i += 64) {
+          for (var t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4, false);
+          for (var t = 16; t < 64; t++) {
+            var s0 = rotr(w[t-15], 7) ^ rotr(w[t-15], 18) ^ (w[t-15] >>> 3);
+            var s1 = rotr(w[t-2], 17) ^ rotr(w[t-2], 19) ^ (w[t-2] >>> 10);
+            w[t] = (w[t-16] + s0 + w[t-7] + s1) >>> 0;
+          }
+          var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+          for (var t = 0; t < 64; t++) {
+            var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            var ch = (e & f) ^ (~e & g);
+            var temp1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+            var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            var maj = (a & b) ^ (a & c) ^ (b & c);
+            var temp2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + temp1) >>> 0;
+            d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+          }
+          H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+          H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+        }
+        return H.map(function (v) { return v.toString(16).padStart(8, '0'); }).join('');
+      }
+
+      function shortHash(h) { return h ? h.slice(0, 12) + '…' : '—'; }
+
+      function escapeHtml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function nowIso() {
+        var d = new Date();
+        return d.toISOString().replace('T', ' ').slice(0, 19);
+      }
+
+      // ---------- Seed Datasets (Strictly Fictional Demo Hospital) ----------
+      var POLICIES = [
+        {
+          id: 'ICC-P-001',
+          title: '示範醫院 感染管制委員會設置辦法',
+          version: '第 3 版',
+          effective: '2025-07-01',
+          unit: '感染管制中心',
+          clauses: [
+            { tag: '第一條', text: '為推動本院感染管制業務，預防及控制院內感染，維護病人與員工安全，特設感染管制委員會，並訂定本辦法。' },
+            { tag: '第二條', text: '本委員會置主任委員一人，由院長兼任或由院長指定副院長擔任；委員若干人，任期二年。' },
+            { tag: '第三條', text: '本委員會每三個月召開會議一次，由主任委員召集並擔任主席；主任委員因故不能出席時，由其指定委員一人代理之。必要時得召開臨時會議。' },
+            { tag: '第四條', text: '本委員會開會時，須有委員二分之一以上出席始得開會；決議事項須經出席委員過半數之同意。' },
+            { tag: '第五條', text: '本委員會會議應討論：一、院內感染監測資料之報告與檢討。二、前次會議決議事項之執行追蹤。三、抗生素使用管理報告。四、感染管制相關政策與作業規範之審議。' },
+            { tag: '第六條', text: '會議紀錄應載明開會日期、出席及請假人員、報告事項、討論事項及決議事項；決議事項應指定負責單位及完成期限。會議紀錄應於會後十四日內陳主任委員核定，並保存七年。' },
+            { tag: '第七條', text: '本委員會置執行秘書一人，由感染管制中心主任兼任；幹事一人，由感染管制中心指派，辦理會議紀錄及議事事務。' },
+            { tag: '第八條', text: '委員對於會議討論之個案資料負保密義務。' },
+            { tag: '第九條', text: '本辦法經醫療品質委員會通過，陳院長核定後實施，修正時亦同。' }
+          ],
+          extractedDrafts: [
+            {
+              specId: 'SPEC-ICC-01',
+              name: '感染管制委員會會議紀錄',
+              recordType: 'meeting_minutes',
+              freqLabel: '每季一次（每 3 個月）',
+              deadlineLabel: '會後 14 日內陳主任委員核定',
+              producer: '感染管制中心（委員會幹事）',
+              applicableUnits: ['感染管制委員會'],
+              retention: '84 個月（7 年）',
+              riskLevel: 'high',
+              sources: ['第三條', '第四條', '第五條', '第六條'],
+              frameworks: ['DEMO-ACC 3.1', 'ISO-9001 9.3'],
+              elements: [
+                '開會日期', '出席及請假人員', '主席為主任委員或指定代理人', '出席達二分之一以上',
+                '報告事項', '討論事項', '決議事項（含負責單位與期限）',
+                '院內感染監測資料報告與檢討', '前次會議決議執行追蹤', '抗生素使用管理報告',
+                '會後十四日內陳主任委員核定'
+              ]
+            }
+          ],
+          issues: []
+        },
+        {
+          id: 'ER-P-012',
+          title: '示範醫院 急救車管理辦法',
+          version: '第 2 版',
+          effective: '2024-03-01',
+          unit: '護理部',
+          clauses: [
+            { tag: '第一條', text: '為確保急救車之藥品、衛材及設備隨時處於備用狀態，以利緊急救護，特訂定本辦法。' },
+            { tag: '第二條', text: '本辦法適用於本院設置急救車之各護理單位、門診及檢查單位。' },
+            { tag: '第三條', text: '權責：各單位護理長督導；單位護理人員執行點班、清點及補充；藥劑部負責抽查；護理部辦理教育訓練。' },
+            { tag: '第四條', text: '急救車應每日由當班護理人員依「急救車點班檢查表」（附表一）檢查一次，含封條編號與完整、電擊器充電／放電及列印測試紙條、氧氣筒壓力及抽吸器功能，並由檢查人員簽名。' },
+            { tag: '第五條', text: '急救車內藥品及衛材應每月由單位清點一次，核對品項、數量及有效期限，填寫「急救車藥品衛材清點表」（附表二）；有效期限於三個月內到期者應予更換。' },
+            { tag: '第六條', text: '藥劑部每季抽查各單位急救車藥品至少一次，抽查結果應作成紀錄，並提報藥事委員會。' },
+            { tag: '第七條', text: '急救車使用後，應於二十四小時內完成補充並重新上封條，並於「急救車使用補充紀錄」（附表三）記錄使用日期、病歷號碼、品項數量、補充人員及新封條編號。' },
+            { tag: '第八條', text: '封條非因急救使用而遭開啟或毀損時，發現人員應通報護理長，並依本院異常事件通報及處理辦法辦理。' },
+            { tag: '第九條', text: '護理部應定期辦理急救車使用教育訓練，並保存訓練紀錄。' },
+            { tag: '附表一', text: '急救車點班檢查表（每班檢查）｜欄位：日期、班別、封條編號、封條完整、電擊器充放電、測試紙條黏貼、氧氣筒壓力、抽吸器功能、檢查人員簽名、護理長覆核。' },
+            { tag: '附表二', text: '急救車藥品衛材清點表｜欄位：清點日期、品項、應備數量、實際數量、有效期限、即期品處理、清點人員簽名。' },
+            { tag: '附表三', text: '急救車使用補充紀錄｜欄位：使用日期、病歷號碼、使用品項、使用數量、補充日期時間、補充人員、新封條編號。' }
+          ],
+          extractedDrafts: [
+            {
+              specId: 'SPEC-ER-01',
+              name: '急救車點班檢查表',
+              recordType: 'inspection_log',
+              freqLabel: '每班／每日（待釐清矛盾）',
+              deadlineLabel: '當班完成並由護理長覆核',
+              producer: '單位護理人員',
+              applicableUnits: ['急診室', '內科病房 5A', '門診區'],
+              retention: '未明定（建議 36 個月）',
+              riskLevel: 'high',
+              sources: ['第四條', '附表一'],
+              frameworks: ['DEMO-ACC 2.3', 'ISO-9001 8.5'],
+              elements: ['日期', '班別', '封條編號與完整', '電擊器充電／放電測試', '測試紙條黏貼／列印', '氧氣筒壓力', '抽吸器功能', '檢查人員簽名', '護理長覆核']
+            },
+            {
+              specId: 'SPEC-ER-02',
+              name: '急救車藥品衛材清點表',
+              recordType: 'inspection_log',
+              freqLabel: '每月一次',
+              deadlineLabel: '月底前完成',
+              producer: '單位護理人員',
+              applicableUnits: ['急診室', '內科病房 5A'],
+              retention: '未明定',
+              riskLevel: 'high',
+              sources: ['第五條', '附表二'],
+              frameworks: ['DEMO-ACC 2.3', 'ISO-9001 7.1.3'],
+              elements: ['清點日期', '品項', '應備數量', '實際數量', '有效期限（三個月內到期更換）', '即期品處理', '清點人員簽名']
+            },
+            {
+              specId: 'SPEC-ER-03',
+              name: '藥劑部急救車藥品抽查紀錄',
+              recordType: 'audit_report',
+              freqLabel: '每季一次',
+              deadlineLabel: '季末前並提報藥事委員會',
+              producer: '藥劑部',
+              applicableUnits: ['藥劑部'],
+              retention: '未明定',
+              riskLevel: 'medium',
+              sources: ['第六條'],
+              frameworks: ['DEMO-ACC 2.3'],
+              elements: ['抽查結果', '提報藥事委員會紀錄']
+            },
+            {
+              specId: 'SPEC-ER-04',
+              name: '急救車使用補充紀錄',
+              recordType: 'maintenance_log',
+              freqLabel: '事件觸發（每次使用後）',
+              deadlineLabel: '使用後 24 小時內完成補充並重新上封條',
+              producer: '單位護理人員',
+              applicableUnits: ['急診室', '內科病房 5A'],
+              retention: '未明定',
+              riskLevel: 'high',
+              sources: ['第七條', '附表三'],
+              frameworks: ['DEMO-ACC 2.3'],
+              elements: ['使用日期', '病歷號碼', '使用品項與數量', '補充日期時間（24h 內）', '補充人員', '新封條編號']
+            },
+            {
+              specId: 'SPEC-ER-05',
+              name: '急救車教育訓練紀錄',
+              recordType: 'training_record',
+              freqLabel: '不明確（「定期」）',
+              deadlineLabel: '待釐清',
+              producer: '護理部',
+              applicableUnits: ['護理部'],
+              retention: '未明定',
+              riskLevel: 'low',
+              sources: ['第九條'],
+              frameworks: ['DEMO-ACC 1.4', 'ISO-9001 7.2'],
+              elements: ['訓練紀錄（條文未明列必備欄位）']
+            }
+          ],
+          issues: [
+            { id: 'ISS-ER-1', type: 'conflict', label: '第四條「每日檢查一次」與附表一「每班檢查」矛盾（且列印 vs 黏貼紙條不一致）', sources: ['第四條', '附表一'], suggestion: '統一修訂為「每班檢查」，並確認紙條留存方式。' },
+            { id: 'ISS-ER-2', type: 'ambiguous_frequency', label: '第九條僅寫「定期辦理教育訓練」，未明定頻率（建議每年或新進時）', sources: ['第九條'], suggestion: '補充為「每年至少一次及新進人員報到一個月內」。' },
+            { id: 'ISS-ER-3', type: 'external_reference', label: '第八條引用外部辦法「異常事件通報及處理辦法」，且全篇缺紀錄保存期限', sources: ['第八條'], suggestion: '關聯 QM-P-020 並增列各附表保存年限。' }
+          ]
+        },
+        {
+          id: 'QM-P-020',
+          title: '示範醫院 異常事件通報及處理辦法',
+          version: '第 5 版',
+          effective: '2025-01-01',
+          unit: '品質管理中心',
+          clauses: [
+            { tag: '第一條', text: '為建立病人安全文化，鼓勵同仁主動通報異常事件，並從事件中學習改善，特訂定本辦法。' },
+            { tag: '第三條', text: '發現人員於規定時限內完成通報；單位主管進行初步調查與改善；品質管理中心彙整分析與追蹤；病人安全委員會審議重大事件。' },
+            { tag: '第四條', text: '異常事件發生後應於二十四小時內填寫「異常事件通報單」（附件一）。嚴重度評估（SAC）第一級或第二級者，應立即電話通知品質管理中心並於二小時內完成通報。' },
+            { tag: '第五條', text: '單位主管應於接獲通報後七日內完成初步調查並擬定改善措施，填寫「異常事件處理回覆單」（附件二），經部門主管核閱後送品質管理中心。' },
+            { tag: '第六條', text: 'SAC 第一級或第二級事件應於事件發生後一個月內完成根本原因分析（RCA），含事件經過、根本原因、改善行動計畫、負責人及完成期限，提報病人安全委員會審議。' },
+            { tag: '第七條', text: '品質管理中心每季統計分析異常事件類別、嚴重度及改善情形提報病人安全委員會；每年彙整年度病人安全報告。' },
+            { tag: '第八條', text: '符合主管機關規定之應通報事件，品質管理中心應依相關規定期限通報衛生主管機關。' },
+            { tag: '第九條', text: '本院對異常事件通報採不究責原則，通報人之身分及通報內容應予保密。' },
+            { tag: '附件一', text: '異常事件通報單｜欄位：發生日期時間、地點、事件類別、事件經過、病人結果、SAC 嚴重度、立即處理措施、通報人單位、通報日期時間。' },
+            { tag: '附件二', text: '異常事件處理回覆單｜欄位：通報單編號、調查結果、原因分析、改善措施、預計完成日期、單位主管簽名、部門主管核閱。' }
+          ],
+          extractedDrafts: [
+            {
+              specId: 'SPEC-QM-01',
+              name: '異常事件通報單',
+              recordType: 'other',
+              freqLabel: '事件觸發',
+              deadlineLabel: '24 小時內（SAC 1-2 級 2 小時內）',
+              producer: '發現人員',
+              applicableUnits: ['全院各單位'],
+              retention: '未明定',
+              riskLevel: 'high',
+              sources: ['第四條', '附件一'],
+              frameworks: ['DEMO-ACC 4.1', 'ISO-9001 10.2'],
+              elements: ['發生日期時間', '地點', '事件類別與經過', '病人結果', 'SAC 嚴重度評估', '立即處理措施', '通報日期時間']
+            },
+            {
+              specId: 'SPEC-QM-03',
+              name: '根本原因分析報告（RCA）',
+              recordType: 'audit_report',
+              freqLabel: '事件觸發（SAC 1-2 級）',
+              deadlineLabel: '事件發生後 1 個月內並提報病安會',
+              producer: '品質管理中心（指派執行者不明確）',
+              applicableUnits: ['品質管理中心'],
+              retention: '未明定',
+              riskLevel: 'high',
+              sources: ['第六條'],
+              frameworks: ['DEMO-ACC 4.1', 'ISO-9001 10.2'],
+              elements: ['事件經過', '根本原因', '改善行動計畫', '負責人及完成期限', '提報病人安全委員會']
+            },
+            {
+              specId: 'SPEC-QM-04',
+              name: '異常事件季統計分析報告',
+              recordType: 'indicator_report',
+              freqLabel: '每季一次',
+              deadlineLabel: '季末提報病人安全委員會',
+              producer: '品質管理中心',
+              applicableUnits: ['品質管理中心'],
+              retention: '未明定',
+              riskLevel: 'medium',
+              sources: ['第七條'],
+              frameworks: ['DEMO-ACC 4.1', 'ISO-9001 9.1'],
+              elements: ['事件類別統計', '嚴重度分布', '改善追蹤情形', '提報病人安全委員會']
+            }
+          ],
+          issues: [
+            { id: 'ISS-QM-1', type: 'external_reference', label: '第八條引用衛生主管機關通報規定，未明定院內對應作業時限', sources: ['第八條'], suggestion: '補充依衛福部病安通報時限對照附表。' },
+            { id: 'ISS-QM-2', type: 'missing_role', label: '第六條未明確指派誰主責執行根本原因分析（RCA）', sources: ['第六條'], suggestion: '明確定義由發生單位主管召集跨團隊小組、品管協助。' }
+          ]
+        }
+      ];
+
+      var FRAMEWORKS = [
+        {
+          id: 'DEMO-ACC',
+          name: '醫院評鑑基準（示範）',
+          textPolicy: 'summary',
+          policyDesc: 'summary（只存自撰摘要）',
+          clauses: [
+            { code: 'DEMO-ACC 3.1', title: '感染管制組織與會議運作', summary: '應設跨團隊委員會定期開會、追蹤決議並檢討感染與抗生素監測資料', specIds: ['SPEC-ICC-01'], signedByManager: true },
+            { code: 'DEMO-ACC 2.3', title: '急救設備與緊急藥品管理', summary: '急救車應依規定點班、清點效期、於使用後及時補充並定期抽查', specIds: ['SPEC-ER-01', 'SPEC-ER-02', 'SPEC-ER-03', 'SPEC-ER-04'], signedByManager: false },
+            { code: 'DEMO-ACC 4.1', title: '病人安全與異常事件通報學習', summary: '建立主動通報與不究責文化，重大事件完成 RCA 並定期統計檢討', specIds: ['SPEC-QM-01', 'SPEC-QM-03', 'SPEC-QM-04'], signedByManager: false }
+          ]
+        },
+        {
+          id: 'ISO-9001',
+          name: 'ISO 9001:2015 品質管理系統（示範結構）',
+          textPolicy: 'structure_only',
+          policyDesc: 'structure_only（僅存編號與標題，DB Trigger 禁止寫入原文）',
+          clauses: [
+            { code: 'ISO-9001 9.3', title: 'Management review（管理階層審查）', summary: null, specIds: ['SPEC-ICC-01'], signedByManager: true },
+            { code: 'ISO-9001 8.5', title: 'Production and service provision（服務提供管制）', summary: null, specIds: ['SPEC-ER-01'], signedByManager: false },
+            { code: 'ISO-9001 10.2', title: 'Nonconformity and corrective action（不符合與矯正措施）', summary: null, specIds: ['SPEC-QM-01', 'SPEC-QM-03'], signedByManager: false }
+          ]
+        }
+      ];
+
+      var TEST_PRESETS = [
+        {
+          id: 'preset_icc_pass',
+          label: '✅ 合規案例：115年Q3 感管會議紀錄',
+          targetSpecId: 'SPEC-ICC-01',
+          filename: '115年Q3感染管制委員會會議紀錄_定稿.pdf',
+          sourceChannel: 'browser_extension',
+          deepLink: 'https://km.demo-hospital.local/docs/ICC-2026Q3-v1',
+          externalDocKey: 'KM-ICC-2026Q3',
+          docVersion: 'v1.0',
+          unit: '感染管制委員會',
+          period: '2026-Q3',
+          text: [
+            '示範醫院 115年第3季感染管制委員會會議紀錄',
+            '開會日期：2026年08月12日 14:00',
+            '主席：林副院長（院長指定代理人）',
+            '出席人員：感染科主任、護理部主任、檢驗科主任等共 12 人（應到 15 人，出席達二分之一以上）；請假人員：3 人。',
+            '報告事項：一、院內感染監測資料報告與檢討（CAUTI、CLABSI 指標下降）。二、前次會議決議執行追蹤（3 項均完成）。三、抗生素使用管理報告（抗藥性監測檢討）。',
+            '討論事項：修訂加護病房隔離動線規範。',
+            '決議事項：請感染管制中心於 2026年09月15日 完成新進人員教育訓練。',
+            '核定紀錄：本紀錄已於 2026年08月19日（會後 7 日內）陳主任委員核定完成。'
+          ].join('\n')
+        },
+        {
+          id: 'preset_icc_fail',
+          label: '⚠️ 一致性違規：115年Q4 感管會議紀錄',
+          targetSpecId: 'SPEC-ICC-01',
+          filename: '115年Q4感染管制委員會會議紀錄_初版.docx',
+          sourceChannel: 'web_upload',
+          deepLink: '',
+          externalDocKey: '',
+          docVersion: 'v1.0',
+          unit: '感染管制委員會',
+          period: '2026-Q4',
+          text: [
+            '示範醫院 115年第4季感染管制委員會會議紀錄',
+            '開會日期：2026年11月20日 14:00',
+            '主席：總務室陳主任主持',
+            '出席人員：共 6 人出席（應到 15 人，出席率 40%）；請假人員：9 人。',
+            '報告事項：院內感染監測資料摘要。',
+            '討論事項：年底感管物資採購調整。',
+            '決議事項：依採購組辦理（未載明完成期限）。',
+            '附註：尚未陳核。'
+          ].join('\n')
+        },
+        {
+          id: 'preset_er_immediate',
+          label: '🚨 立即風險（病安）：急診室 11月急救車清點表',
+          targetSpecId: 'SPEC-ER-02',
+          filename: '急診室_115年11月急救車藥品衛材清點表.pdf',
+          sourceChannel: 'browser_extension',
+          deepLink: 'https://km.demo-hospital.local/docs/ER-CART-202611',
+          externalDocKey: 'KM-ER-202611',
+          docVersion: 'v1.0',
+          unit: '急診室',
+          period: '2026-11',
+          text: [
+            '急診室 急救車藥品衛材月清點表',
+            '清點日期：2026年11月25日',
+            '品項：Epinephrine 1mg/mL 應備數量 10 支、實際數量 10 支，有效期限：2026-10-15（已逾期，尚置於急救車內待下週補換）。',
+            '品項：Amiodarone 150mg 應備數量 6 支、實際數量 6 支，有效期限：2027-06-30。',
+            '即期品處理：未處理（待換）。清點人員簽名：張護理師。'
+          ].join('\n')
+        },
+        {
+          id: 'preset_wrong_file',
+          label: '🚫 錯檔測試（CLS-02）：誤傳點班表至感管任務',
+          targetSpecId: 'SPEC-ER-01',
+          filename: '內科5A_11月急救車點班檢查表.xlsx',
+          sourceChannel: 'web_upload',
+          deepLink: '',
+          externalDocKey: '',
+          docVersion: 'v1.0',
+          unit: '內科病房 5A',
+          period: '2026-11',
+          text: [
+            '內科病房 5A 急救車點班檢查表',
+            '日期：2026-11-28 班別：白班',
+            '封條編號：S-88421 封條完整：是',
+            '電擊器充電測試：正常 放電測試：正常 測試紙條黏貼：已黏貼',
+            '氧氣筒壓力：1800 psi 抽吸器功能：正常',
+            '檢查人員簽名：王護理師 護理長覆核：李護理長'
+          ].join('\n')
+        }
+      ];
+
+      function createInitialState() {
+        var specs = [
+          Object.assign({}, POLICIES[0].extractedDrafts[0], { status: 'active' }),
+          Object.assign({}, POLICIES[1].extractedDrafts[1], { status: 'active' }),
+          Object.assign({}, POLICIES[1].extractedDrafts[2], { status: 'active' }),
+          Object.assign({}, POLICIES[2].extractedDrafts[0], { status: 'active' })
+        ];
+
+        var tasks = [
+          { id: 'TSK-2026Q3-ICC', specId: 'SPEC-ICC-01', specName: '感染管制委員會會議紀錄', unit: '感染管制委員會', period: '2026-Q3', dueDate: '2026-10-14', riskLevel: 'high', status: 'open', light: 'yellow', noRecordReason: null },
+          { id: 'TSK-2026Q4-ICC', specId: 'SPEC-ICC-01', specName: '感染管制委員會會議紀錄', unit: '感染管制委員會', period: '2026-Q4', dueDate: '2026-12-31', riskLevel: 'high', status: 'open', light: 'yellow', noRecordReason: null },
+          { id: 'TSK-202611-ERC', specId: 'SPEC-ER-02', specName: '急救車藥品衛材清點表', unit: '急診室', period: '2026-11', dueDate: '2026-11-30', riskLevel: 'high', status: 'open', light: 'red', noRecordReason: null },
+          { id: 'TSK-2026Q4-PHM', specId: 'SPEC-ER-03', specName: '藥劑部急救車藥品抽查紀錄', unit: '藥劑部', period: '2026-Q4', dueDate: '2026-12-31', riskLevel: 'medium', status: 'open', light: 'yellow', noRecordReason: null },
+          { id: 'TSK-202610-ER5A', specId: 'SPEC-ER-02', specName: '急救車藥品衛材清點表', unit: '內科病房 5A', period: '2026-10', dueDate: '2026-10-31', riskLevel: 'high', status: 'submitted', light: 'yellow', noRecordReason: null },
+          { id: 'TSK-2026Q3-PHM', specId: 'SPEC-ER-03', specName: '藥劑部急救車藥品抽查紀錄', unit: '藥劑部', period: '2026-Q3', dueDate: '2026-09-30', riskLevel: 'medium', status: 'confirmed', light: 'green', noRecordReason: null },
+          { id: 'TSK-202610-EVT', specId: 'SPEC-QM-01', specName: '異常事件通報單', unit: '外科病房 7B', period: '2026-10', dueDate: '2026-10-13', riskLevel: 'high', status: 'submitted', light: 'yellow', noRecordReason: null }
+        ];
+
+        var sampleHash1 = sha256('內科病房5A_10月急救車清點表_v1');
+        var sampleHash2 = sha256('藥劑部_115年Q3急救車抽查紀錄_v1');
+        var sampleHash3 = sha256('異常事件通報單_EVT-2026-104');
+
+        var submissions = [
+          {
+            id: 'SUB-1001',
+            taskId: 'TSK-202610-ER5A',
+            specId: 'SPEC-ER-02',
+            specName: '急救車藥品衛材清點表',
+            unit: '內科病房 5A',
+            period: '2026-10',
+            filename: '內科5A_10月急救車藥品清點表.pdf',
+            sourceChannel: 'browser_extension',
+            deepLink: 'https://km.demo-hospital.local/docs/ER5A-202610',
+            contentHash: sampleHash1,
+            aiPassed: true,
+            confidence: 0.94,
+            reviewTier: 'unit_manager_only',
+            managerStatus: 'pending',
+            managerSignHash: null,
+            qcStatus: 'not_needed',
+            sampled: false,
+            grade: null,
+            isImmediateRisk: false,
+            overrideReason: null,
+            elementsResult: [
+              { name: '清點日期', status: 'present', quote: '清點日期：2026-10-28' },
+              { name: '有效期限（三個月內到期更換）', status: 'present', quote: '所有藥品效期均大於 2027-03' },
+              { name: '清點人員簽名', status: 'present', quote: '清點人員：陳護理師' }
+            ],
+            findings: [],
+            tampered: false,
+            createdAt: '2026-10-29 10:15:00'
+          },
+          {
+            id: 'SUB-1002',
+            taskId: 'TSK-2026Q3-PHM',
+            specId: 'SPEC-ER-03',
+            specName: '藥劑部急救車藥品抽查紀錄',
+            unit: '藥劑部',
+            period: '2026-Q3',
+            filename: '藥劑部_115Q3急救車抽查紀錄.pdf',
+            sourceChannel: 'external_km_sync',
+            deepLink: 'https://km.demo-hospital.local/docs/PHM-2026Q3',
+            contentHash: sampleHash2,
+            aiPassed: true,
+            confidence: 0.92,
+            reviewTier: 'qc_sample',
+            managerStatus: 'signed',
+            managerSignHash: sha256('SIGN:藥劑部主任:' + sampleHash2),
+            qcStatus: 'pending',
+            sampled: true,
+            grade: null,
+            isImmediateRisk: false,
+            overrideReason: null,
+            elementsResult: [
+              { name: '抽查結果', status: 'present', quote: '抽查急診與 5A 均合格' },
+              { name: '提報藥事委員會紀錄', status: 'present', quote: '已列入 115年9月藥事會報告案' }
+            ],
+            findings: [],
+            tampered: false,
+            createdAt: '2026-09-25 15:40:00'
+          },
+          {
+            id: 'SUB-1003',
+            taskId: 'TSK-202610-EVT',
+            specId: 'SPEC-QM-01',
+            specName: '異常事件通報單',
+            unit: '外科病房 7B',
+            period: '2026-10',
+            filename: '異常事件通報單_EVT-2026-104.pdf',
+            sourceChannel: 'web_upload',
+            deepLink: '',
+            contentHash: sampleHash3,
+            aiPassed: false,
+            confidence: 0.89,
+            reviewTier: 'qc_exception',
+            managerStatus: 'signed',
+            managerSignHash: sha256('SIGN:7B護理長:' + sampleHash3),
+            qcStatus: 'pending',
+            sampled: false,
+            grade: 'minor_nc',
+            isImmediateRisk: false,
+            overrideReason: '事件發生於夜班交班時段，通報延遲 3 小時，已口頭衛教當班同仁。',
+            elementsResult: [
+              { name: '發生日期時間', status: 'present', quote: '2026-10-12 01:10' },
+              { name: 'SAC 嚴重度評估', status: 'present', quote: 'SAC 第 4 級（無傷害）' },
+              { name: '24 小時內完成通報', status: 'partial', quote: '通報時間 2026-10-13 04:15（逾 24h）' }
+            ],
+            findings: [
+              {
+                policyClause: 'QM-P-020 第四條（24 小時內完成通報）',
+                recordQuote: '通報時間為事件發生後 27 小時 5 分鐘，超過規定 24 小時。',
+                explanation: '承辦人已附延遲說明送出；屬 SAC 4 級輕微延遲，判定為次要不符合（minor_nc）。'
+              }
+            ],
+            tampered: false,
+            createdAt: '2026-10-13 08:20:00'
+          }
+        ];
+
+        var archiveCopies = [
+          {
+            id: 'ARC-0001',
+            submissionId: 'SUB-1002',
+            filename: '藥劑部_115Q3急救車抽查紀錄.pdf',
+            sha256: sampleHash2,
+            storageAdapter: 'S3 WORM（院內 MinIO）',
+            dedupReused: false,
+            lockedUntil: '2031-09-25',
+            status: 'locked'
+          }
+        ];
+
+        var actionItems = [
+          {
+            id: 'ACT-201',
+            submissionId: 'SUB-0988',
+            title: '補附藥劑部 Q2 抽查紀錄提報藥事會會議頁次',
+            grade: 'minor_nc',
+            owner: '王藥師（藥劑部）',
+            dueDate: '2026-12-15',
+            verificationMode: '下期紀錄自動驗證（PDCA-04）',
+            rootCause: '',
+            correctiveAction: '',
+            status: 'in_progress',
+            verificationEvidenceId: null
+          }
+        ];
+
+        var digestItems = [
+          { id: 'DIG-1', grade: 'observation', specName: '急救車點班檢查表', unit: '門診區', summary: '檢查人員簽名欄位偶有簡簽不易辨識，建議改採員工編號加簽（不影響合規判定）。', date: '2026-12-01' },
+          { id: 'DIG-2', grade: 'ofi', specName: '異常事件季統計分析報告', unit: '品質管理中心', summary: '改善機會：可將近半年跌倒熱區圖表彙整成單頁宣導海報供各病房晨會使用。', date: '2026-12-03' }
+        ];
+
+        var aiRuns = [
+          { id: 'AI-9001', task: 'extract', model: 'local-qwen-32b', promptVer: 'boot02-v2', inputHash: shortHash(sha256('ICC-P-001')), latencyMs: 820, status: 'ok', at: '2026-12-04 09:00:12' },
+          { id: 'AI-9002', task: 'completeness', model: 'local-qwen-32b', promptVer: 'cmp-v1', inputHash: shortHash(sampleHash1), latencyMs: 640, status: 'ok', at: '2026-10-29 10:15:02' },
+          { id: 'AI-9003', task: 'consistency', model: 'local-qwen-32b', promptVer: 'con-v1', inputHash: shortHash(sampleHash3), latencyMs: 910, status: 'ok', at: '2026-10-13 08:20:04' }
+        ];
+
+        var auditLogs = [
+          { id: 1, at: '2026-10-29 10:15:02', actor: '系統／AI', action: 'AI 檢查並分流至第一層主管認可', target: 'SUB-1001（內科病房 5A）' },
+          { id: 2, at: '2026-09-25 15:45:10', actor: 'R2 藥劑部主任', action: '主管簽核認可並鎖存 WORM 副本（抽樣入 QC）', target: 'SUB-1002（' + shortHash(sampleHash2) + '）' },
+          { id: 3, at: '2026-10-13 08:20:04', actor: '系統／AI', action: '偵測次要不符合，派送第二層品管佇列', target: 'SUB-1003（外科病房 7B）' }
+        ];
+
+        return {
+          activeTab: 'boot',
+          selectedPolicyId: 'ICC-P-001',
+          policyExtracted: { 'ICC-P-001': true, 'ER-P-012': false, 'QM-P-020': false },
+          policyApproved: { 'ICC-P-001': true, 'ER-P-012': false, 'QM-P-020': false },
+          policyIssuesQueued: {},
+          highlightedClause: null,
+
+          submitMode: 'extension', // 'web' | 'extension'
+          selectedTaskId: 'TSK-2026Q3-ICC',
+          selectedPresetId: 'preset_icc_pass',
+          submitText: TEST_PRESETS[0].text,
+          submitFilename: TEST_PRESETS[0].filename,
+          submitUnit: TEST_PRESETS[0].unit,
+          submitPeriod: TEST_PRESETS[0].period,
+          submitDeepLink: TEST_PRESETS[0].deepLink,
+          lastCheckPreview: null,
+          overrideReasonDraft: '',
+          noRecordTaskTarget: null,
+          noRecordReasonDraft: '',
+
+          samplingRates: { high: 20, medium: 10, low: 5 },
+          isoMode: 'iso_standard', // 'iso_standard' | 'simplified'
+          expandedQcId: 'SUB-1003',
+          pdcaDraftOwner: '品管／單位護理長',
+          pdcaDraftDue: '2026-12-20',
+          pdcaDraftRootCause: '',
+          pdcaDraftAction: '',
+
+          dashView: 'clause', // 'clause' | 'unit' | 'task'
+          csvPreview: null,
+          triggerTestOutput: null,
+
+          specs: specs,
+          tasks: tasks,
+          submissions: submissions,
+          archiveCopies: archiveCopies,
+          actionItems: actionItems,
+          digestItems: digestItems,
+          goldenCasesCount: 3,
+          policyRevisions: [],
+          aiRuns: aiRuns,
+          auditLogs: auditLogs,
+          frameworks: JSON.parse(JSON.stringify(FRAMEWORKS)),
+          qcProcessedThisWeek: 11,
+          qcWeeklyCapacity: 40
+        };
+      }
+
+      var state = createInitialState();
+
+      // ---------- Logging & Toast Helpers ----------
+      function showToast(msg, tone) {
+        var root = document.getElementById('toast-root');
+        var el = document.createElement('div');
+        var toneClass = tone === 'error' ? 'soft-bad' : tone === 'warn' ? 'soft-warn' : tone === 'info' ? 'soft-info' : 'soft-ok';
+        el.className = 'pointer-events-auto text-xs px-3.5 py-2.5 rounded border shadow-sm bg-[var(--card)] flex items-start justify-between gap-2 ' + toneClass;
+        el.innerHTML = '<span>' + escapeHtml(msg) + '</span><button type="button" class="opacity-70 hover:opacity-100 cursor-pointer font-bold">×</button>';
+        el.querySelector('button').onclick = function () { el.remove(); };
+        root.appendChild(el);
+        setTimeout(function () { if (el.parentNode) el.remove(); }, 4500);
+      }
+
+      function addAudit(actor, action, target) {
+        state.auditLogs.unshift({
+          id: state.auditLogs.length + 1,
+          at: nowIso(),
+          actor: actor,
+          action: action,
+          target: target
+        });
+      }
+
+      function addAiRun(task, inputText, latencyMs) {
+        state.aiRuns.unshift({
+          id: 'AI-' + (9000 + state.aiRuns.length + 1),
+          task: task,
+          model: 'local-qwen-32b',
+          promptVer: task === 'extract' ? 'boot02-v2' : task + '-v1',
+          inputHash: shortHash(sha256(inputText)),
+          latencyMs: latencyMs,
+          status: 'ok',
+          at: nowIso()
+        });
+      }
+
+      function storeArchiveCopy(submission) {
+        var existing = state.archiveCopies.find(function (a) { return a.sha256 === submission.contentHash; });
+        var arc = {
+          id: 'ARC-' + String(state.archiveCopies.length + 1).padStart(4, '0'),
+          submissionId: submission.id,
+          filename: submission.filename,
+          sha256: submission.contentHash,
+          storageAdapter: 'S3 WORM（院內 MinIO）',
+          dedupReused: !!existing,
+          lockedUntil: '2033-12-05',
+          status: 'locked'
+        };
+        state.archiveCopies.unshift(arc);
+        return arc;
+      }
+
+      // ---------- Objective Readiness Calculation (DASH-06) ----------
+      function computeOverallStats() {
+        var total = state.tasks.length;
+        var green = state.tasks.filter(function (t) { return t.light === 'green'; }).length;
+        var readiness = total ? Math.round((green / total) * 100) : 0;
+        var qcPending = state.submissions.filter(function (s) {
+          return (s.reviewTier === 'qc_exception' || s.reviewTier === 'qc_sample') && s.qcStatus === 'pending';
+        }).length;
+        return { total: total, green: green, readiness: readiness, qcPending: qcPending, archives: state.archiveCopies.length };
+      }
+
+      function computeClauseReadiness(clause) {
+        var relatedTasks = state.tasks.filter(function (t) { return clause.specIds.indexOf(t.specId) !== -1; });
+        if (!relatedTasks.length) return { done: 0, total: 0, pct: 0, light: 'grey' };
+        var done = relatedTasks.filter(function (t) { return t.light === 'green'; }).length;
+        var hasRed = relatedTasks.some(function (t) { return t.light === 'red'; });
+        var pct = Math.round((done / relatedTasks.length) * 100);
+        var light = done === relatedTasks.length ? 'green' : hasRed ? 'red' : 'yellow';
+        return { done: done, total: relatedTasks.length, pct: pct, light: light };
+      }
+
+      // ---------- Real Client-Side AI Check Engine (CLS / CMP / CON) ----------
+      function runAiInspection(task, filename, unit, period, text, sourceChannel, deepLink) {
+        var lower = text + ' ' + filename;
+        // 1. Classification mismatch detection (CLS-02)
+        if (task.specId === 'SPEC-ICC-01' && (lower.indexOf('急救車') !== -1 || lower.indexOf('電擊器') !== -1 || lower.indexOf('點班') !== -1)) {
+          addAiRun('classify', text, 310);
+          return {
+            intercepted: true,
+            detectedType: '急救車點班／清點紀錄（護理單位）',
+            expectedType: task.specName + '（' + task.unit + '）',
+            message: 'CLS-02 即時攔截：上傳內容屬於「急救車點班檢查表（內科病房 5A）」，與目前任務「' + task.specName + '」不符，已阻止進入要素檢查。'
+          };
+        }
+
+        addAiRun('classify', text, 290);
+        addAiRun('completeness', text, 610);
+        addAiRun('consistency', text, 840);
+
+        var elements = [];
+        var findings = [];
+        var grade = null;
+        var isImmediateRisk = false;
+        var aiPassed = true;
+
+        if (task.specId === 'SPEC-ICC-01') {
+          var checks = [
+            { name: '開會日期', ok: /日期|2026年|115年/.test(text), quote: extractLine(text, /日期|2026年/) },
+            { name: '出席及請假人員', ok: /出席/.test(text) && /請假/.test(text), quote: extractLine(text, /出席|請假/) },
+            { name: '主席為主任委員或指定代理人', ok: /院長|副院長|指定/.test(text), quote: extractLine(text, /主席/) },
+            { name: '出席達二分之一以上', ok: /二分之一|過半|12\s*人|>=?\s*50%/.test(text) && !/40%|6\s*人出席/.test(text), quote: extractLine(text, /出席/) },
+            { name: '院內感染監測資料報告與檢討', ok: /監測/.test(text), quote: extractLine(text, /監測/) },
+            { name: '前次會議決議執行追蹤', ok: /前次|追蹤/.test(text), quote: extractLine(text, /前次|追蹤/) },
+            { name: '抗生素使用管理報告', ok: /抗生素/.test(text), quote: extractLine(text, /抗生素/) },
+            { name: '決議指定負責單位與完成期限', ok: /負責|感染管制中心|完成期限|2026年/.test(text) && !/未載明完成期限/.test(text), quote: extractLine(text, /決議/) },
+            { name: '會後十四日內陳主任委員核定', ok: /核定/.test(text) && !/尚未陳核/.test(text), quote: extractLine(text, /核定|陳核/) }
+          ];
+          elements = checks.map(function (c) {
+            return { name: c.name, status: c.ok ? 'present' : 'absent', quote: c.quote || '（原文未檢出對應內容）' };
+          });
+
+          if (!checks[2].ok) {
+            findings.push({
+              policyClause: 'ICC-P-001 第三條（主席須為主任委員或指定委員代理）',
+              recordQuote: checks[2].quote || '未標明合法代理資格',
+              explanation: '依辦法第二、三條，主席應為院長、指定副院長或指定代理委員；紀錄所示主席身分不符合辦法授權。'
+            });
+          }
+          if (!checks[3].ok) {
+            findings.push({
+              policyClause: 'ICC-P-001 第四條（須有委員二分之一以上出席始得開會）',
+              recordQuote: checks[3].quote || '未達法定出席人數',
+              explanation: '出席人數未達二分之一法定門檻，依辦法規定不得作成有效決議。'
+            });
+          }
+          if (!checks[6].ok || !checks[8].ok) {
+            findings.push({
+              policyClause: 'ICC-P-001 第五條、第六條（應討論抗生素報告並於 14 日內核定）',
+              recordQuote: (checks[8].quote || '缺核定紀錄'),
+              explanation: '缺少必備審議項目（抗生素使用管理報告）或尚未於會後 14 日內陳主任委員核定。'
+            });
+          }
+
+          if (findings.length > 0 || checks.filter(function (c) { return !c.ok; }).length >= 2) {
+            aiPassed = false;
+            grade = 'major_nc';
+          } else if (checks.some(function (c) { return !c.ok; })) {
+            aiPassed = false;
+            grade = 'minor_nc';
+          }
+        } else if (task.specId === 'SPEC-ER-02' || task.specId === 'SPEC-ER-01') {
+          var hasExpiredUnreplaced = /已逾期/.test(text) && (/尚置於急救車|未處理|待換|未更換/.test(text));
+          var hasDate = /日期|2026/.test(text);
+          var hasSign = /簽名|護理師|覆核/.test(text);
+          var hasExpiryCol = /有效期限|效期/.test(text);
+
+          elements = [
+            { name: '清點／檢查日期', status: hasDate ? 'present' : 'absent', quote: extractLine(text, /日期|2026/) || '未檢出日期' },
+            { name: '品項與數量核對', status: /品項|封條/.test(text) ? 'present' : 'absent', quote: extractLine(text, /品項|封條/) || '未檢出' },
+            { name: '有效期限管理（三個月內到期更換）', status: !hasExpiredUnreplaced && hasExpiryCol ? 'present' : 'absent', quote: extractLine(text, /有效期限|效期|逾期/) || '未檢出效期欄位' },
+            { name: '檢查人員簽名', status: hasSign ? 'present' : 'absent', quote: extractLine(text, /簽名|護理師/) || '未檢出簽名' }
+          ];
+
+          if (hasExpiredUnreplaced) {
+            aiPassed = false;
+            grade = 'major_nc';
+            isImmediateRisk = true;
+            findings.push({
+              policyClause: 'ER-P-012 第五條（有效期限三個月內到期者應予更換）',
+              recordQuote: extractLine(text, /逾期/),
+              explanation: '偵測急救藥品（Epinephrine）已逾有效期限仍留置於急救車內尚未更換，直接危及緊急救護病人安全，觸發「立即風險」旗標！'
+            });
+          } else if (!hasDate || !hasSign) {
+            aiPassed = false;
+            grade = 'minor_nc';
+            findings.push({
+              policyClause: 'ER-P-012 附表欄位規範',
+              recordQuote: '紀錄缺少日期或檢查人員簽名',
+              explanation: '基本查檢欄位不完整。'
+            });
+          }
+        } else {
+          var okGeneric = text.trim().length >= 30;
+          elements = [
+            { name: '文件基本識別（日期／單位）', status: /2026|日期/.test(text) ? 'present' : 'uncertain', quote: extractLine(text, /2026|日期/) || '未明確標示' },
+            { name: '權責簽核或提報紀錄', status: /核定|提報|簽名|委員會/.test(text) ? 'present' : 'absent', quote: extractLine(text, /核定|提報|簽名|委員會/) || '未檢出提報／簽核資訊' }
+          ];
+          if (!okGeneric || elements[1].status !== 'present') {
+            aiPassed = false;
+            grade = 'minor_nc';
+            findings.push({
+              policyClause: task.specName + ' 必備要素規格',
+              recordQuote: elements[1].quote,
+              explanation: '未見完整提報或主管核定紀錄，建議補充佐證頁次或附說明送審。'
+            });
+          }
+        }
+
+        return {
+          intercepted: false,
+          aiPassed: aiPassed,
+          confidence: aiPassed ? 0.95 : 0.91,
+          grade: grade,
+          isImmediateRisk: isImmediateRisk,
+          elementsResult: elements,
+          findings: findings,
+          reviewTier: aiPassed ? 'unit_manager_only' : 'qc_exception',
+          contentHash: sha256(filename + '|' + unit + '|' + period + '|' + text),
+          sourceChannel: sourceChannel,
+          deepLink: deepLink || ''
+        };
+      }
+
+      function extractLine(text, regex) {
+        var lines = text.split('\n');
+        for (var i = 0; i < lines.length; i++) {
+          if (regex.test(lines[i])) return lines[i].trim();
+        }
+        return '';
+      }
+
+      // ---------- UI Badge Helpers ----------
+      function lightBadge(light, extraText) {
+        var map = {
+          green: { cls: 'soft-ok', label: '● 綠燈' },
+          yellow: { cls: 'soft-warn', label: '● 黃燈' },
+          red: { cls: 'soft-bad', label: '● 紅燈' },
+          grey: { cls: 'soft-muted', label: '● 灰燈' }
+        };
+        var cfg = map[light] || map.grey;
+        return '<span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded border font-medium ' + cfg.cls + '">' + cfg.label + (extraText ? ' · ' + escapeHtml(extraText) : '') + '</span>';
+      }
+
+      function riskBadge(risk) {
+        var map = {
+          high: { cls: 'soft-bad', label: '高風險' },
+          medium: { cls: 'soft-warn', label: '中風險' },
+          low: { cls: 'soft-muted', label: '低風險' }
+        };
+        var cfg = map[risk] || map.medium;
+        return '<span class="text-xs px-2 py-0.5 rounded border font-medium ' + cfg.cls + '">' + cfg.label + '</span>';
+      }
+
+      function gradeBadge(grade, immediate) {
+        var out = '';
+        if (immediate) out += '<span class="text-xs px-2 py-0.5 rounded border font-bold soft-bad mr-1">🚨 立即風險（病安）</span>';
+        var map = {
+          major_nc: { cls: 'soft-bad', label: '主要不符合' },
+          minor_nc: { cls: 'soft-warn', label: '次要不符合' },
+          observation: { cls: 'soft-info', label: '觀察' },
+          ofi: { cls: 'soft-muted', label: '改善機會' }
+        };
+        if (grade && map[grade]) {
+          out += '<span class="text-xs px-2 py-0.5 rounded border font-medium ' + map[grade].cls + '">' + map[grade].label + '</span>';
+        }
+        return out;
+      }
+
+      // ---------- Render Header & Tabs ----------
+      function renderChrome() {
+        var stats = computeOverallStats();
+        document.getElementById('hdr-readiness').textContent = stats.readiness + '%';
+        document.getElementById('hdr-qc-pending').textContent = String(stats.qcPending);
+        document.getElementById('hdr-archives').textContent = String(stats.archives);
+
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-tab') === state.activeTab;
+          btn.className = 'tab-btn px-3 py-2.5 text-xs sm:text-sm font-medium border-b-2 cursor-pointer transition-colors ' +
+            (active
+              ? 'border-[var(--primary)] text-[var(--foreground)] font-semibold'
+              : 'border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
+        });
+      }
+
+      // ---------- Tab 1: BOOT-02 Onboarding ----------
+      function renderBootTab() {
+        var policy = POLICIES.find(function (p) { return p.id === state.selectedPolicyId; }) || POLICIES[0];
+        var extracted = !!state.policyExtracted[policy.id];
+        var approved = !!state.policyApproved[policy.id];
+
+        var policySelector = POLICIES.map(function (p) {
+          var active = p.id === policy.id;
+          var badge = state.policyApproved[p.id] ? '已定稿' : state.policyExtracted[p.id] ? '待人審' : '未抽取';
+          return '<button type="button" data-select-policy="' + p.id + '" class="text-left px-3 py-2 rounded border cursor-pointer transition ' +
+            (active ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)]') + '">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-mono text-xs font-semibold text-[var(--accent)]">' + p.id + '</span>' +
+              '<span class="text-xs px-1.5 py-0.5 rounded border ' + (state.policyApproved[p.id] ? 'soft-ok' : state.policyExtracted[p.id] ? 'soft-warn' : 'soft-muted') + '">' + badge + '</span>' +
+            '</div>' +
+            '<div class="text-xs font-medium mt-1 truncate">' + escapeHtml(p.title.replace('示範醫院 ', '')) + '</div>' +
+          '</button>';
+        }).join('');
+
+        var clausesHtml = policy.clauses.map(function (c) {
+          var hl = state.highlightedClause === (policy.id + ':' + c.tag) ? ' clause-highlight' : '';
+          return '<div id="clause-' + policy.id + '-' + escapeHtml(c.tag) + '" class="p-2.5 rounded border border-[var(--card-border)] bg-[var(--content)]' + hl + '">' +
+            '<span class="inline-block font-mono text-xs font-semibold text-[var(--accent)] mr-2">' + escapeHtml(c.tag) + '</span>' +
+            '<span class="text-xs sm:text-sm">' + escapeHtml(c.text) + '</span>' +
+          '</div>';
+        }).join('');
+
+        var rightPane = '';
+        if (!extracted) {
+          rightPane = '<div class="p-6 text-center border border-dashed border-[var(--border)] rounded bg-[var(--content)] space-y-3">' +
+            '<p class="text-sm font-medium">尚未從「' + escapeHtml(policy.id) + '」抽取證據規格</p>' +
+            '<p class="text-xs text-[var(--muted-foreground)]">點擊上方「執行 AI 抽取證據規格（BOOT-02）」，AI 將解析辦法條文與附表，辨識應產生紀錄、頻率、完成時限、負責人、必備要素與條文矛盾。</p>' +
+            '<button type="button" id="btn-run-extract" class="px-4 py-2 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90">立即執行 AI 抽取（BOOT-02）</button>' +
+          '</div>';
+        } else {
+          var draftsHtml = policy.extractedDrafts.map(function (d) {
+            var liveSpec = state.specs.find(function (s) { return s.specId === d.specId; }) || d;
+            var sourcesBtns = d.sources.map(function (src) {
+              return '<button type="button" data-jump-clause="' + policy.id + ':' + escapeHtml(src) + '" class="text-xs px-2 py-0.5 rounded border soft-info cursor-pointer hover:opacity-80">📍 ' + escapeHtml(src) + '</button>';
+            }).join(' ');
+            return '<div class="p-3.5 rounded border border-[var(--border)] bg-[var(--card)] space-y-2.5">' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                '<div>' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<span class="font-mono text-xs text-[var(--muted-foreground)]">' + d.specId + '</span>' +
+                    '<h3 class="font-semibold text-sm">' + escapeHtml(d.name) + '</h3>' +
+                  '</div>' +
+                  '<div class="text-xs text-[var(--muted-foreground)] mt-1">適用單位：' + escapeHtml(d.applicableUnits.join('、')) + ' ｜ 產生者：' + escapeHtml(d.producer) + '</div>' +
+                '</div>' +
+                '<div class="flex items-center gap-2">' +
+                  '<label class="text-xs text-[var(--muted-foreground)]">風險(SPEC-09)</label>' +
+                  '<select data-spec-risk="' + d.specId + '" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]">' +
+                    '<option value="high"' + (liveSpec.riskLevel === 'high' ? ' selected' : '') + '>高風險</option>' +
+                    '<option value="medium"' + (liveSpec.riskLevel === 'medium' ? ' selected' : '') + '>中風險</option>' +
+                    '<option value="low"' + (liveSpec.riskLevel === 'low' ? ' selected' : '') + '>低風險</option>' +
+                  '</select>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-[var(--content)] p-2.5 rounded">' +
+                '<div><span class="text-[var(--muted-foreground)]">頻率：</span><span class="font-medium">' + escapeHtml(d.freqLabel) + '</span></div>' +
+                '<div><span class="text-[var(--muted-foreground)]">完成時限：</span><span class="font-medium">' + escapeHtml(d.deadlineLabel) + '</span></div>' +
+                '<div><span class="text-[var(--muted-foreground)]">保存期限：</span><span>' + escapeHtml(d.retention) + '</span></div>' +
+                '<div><span class="text-[var(--muted-foreground)]">跨框架對應：</span><span class="font-mono">' + escapeHtml(d.frameworks.join(' ↔ ')) + '</span></div>' +
+              '</div>' +
+              '<div>' +
+                '<div class="text-xs text-[var(--muted-foreground)] mb-1">必備要素（' + d.elements.length + ' 項）：</div>' +
+                '<div class="flex flex-wrap gap-1">' +
+                  d.elements.map(function (el) { return '<span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">' + escapeHtml(el) + '</span>'; }).join('') +
+                '</div>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--card-border)]">' +
+                '<span class="text-xs text-[var(--muted-foreground)]">辦法原文出處（點擊定位）：</span>' + sourcesBtns +
+              '</div>' +
+            '</div>';
+          }).join('');
+
+          var issuesHtml = '';
+          if (policy.issues.length) {
+            issuesHtml = '<div class="p-3.5 rounded border border-[var(--border)] bg-[var(--card)] space-y-2">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<h3 class="text-sm font-semibold">🔍 AI 偵測辦法問題清單（BOOT-14）</h3>' +
+                '<span class="text-xs text-[var(--muted-foreground)]">共 ' + policy.issues.length + ' 項</span>' +
+              '</div>' +
+              policy.issues.map(function (iss) {
+                var queued = !!state.policyIssuesQueued[iss.id];
+                return '<div class="p-2.5 rounded border border-[var(--card-border)] bg-[var(--content)] flex flex-wrap items-start justify-between gap-2">' +
+                  '<div class="space-y-1 min-w-0 flex-1">' +
+                    '<div class="text-xs font-medium">' + escapeHtml(iss.label) + '</div>' +
+                    '<div class="text-xs text-[var(--muted-foreground)]">修訂建議：' + escapeHtml(iss.suggestion) + '</div>' +
+                  '</div>' +
+                  (queued
+                    ? '<span class="text-xs px-2 py-1 rounded border soft-ok font-medium">✓ 已轉文管修訂建議</span>'
+                    : '<button type="button" data-queue-issue="' + iss.id + '" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer font-medium">轉文管修訂建議</button>') +
+                '</div>';
+              }).join('') +
+            '</div>';
+          }
+
+          rightPane = '<div class="space-y-3">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded border border-[var(--border)] bg-[var(--card)]">' +
+              '<div class="text-xs">' +
+                '<span class="font-semibold">人審定稿（BOOT-04）：</span>' +
+                (approved
+                  ? '<span class="text-[var(--success)] font-medium">已核准定稿，已自動生成至頁籤②與④之任務與準備度追蹤</span>'
+                  : '<span class="text-[var(--warning)] font-medium">尚為 AI 建議草稿，請確認風險等級並核准以產生各期任務</span>') +
+              '</div>' +
+              (approved
+                ? '<span class="text-xs px-2.5 py-1 rounded border soft-ok font-medium">✓ 已定稿生效</span>'
+                : '<button type="button" id="btn-approve-policy" class="px-3.5 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90">核准定稿並產生各期任務</button>') +
+            '</div>' +
+            draftsHtml +
+            issuesHtml +
+          '</div>';
+        }
+
+        return '<section class="space-y-4">' +
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 flex flex-wrap items-center justify-between gap-3">' +
+            '<div>' +
+              '<h2 class="text-base font-bold">情境 UC-01：從辦法自動長出證據規格，取代逐單位訪談</h2>' +
+              '<p class="text-xs text-[var(--muted-foreground)] mt-0.5">選擇示範辦法 → AI 抽取應產生紀錄與必備要素 → 點擊出處回跳條文 → 品管審核定稿後即產生頁籤②任務</p>' +
+            '</div>' +
+            '<button type="button" id="btn-run-extract-top" class="px-3.5 py-2 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90">' +
+              (extracted ? '重跑 AI 抽取（BOOT-02）' : '執行 AI 抽取證據規格（BOOT-02）') +
+            '</button>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' + policySelector + '</div>' +
+          '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
+            '<div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-3">' +
+              '<div class="border-b border-[var(--card-border)] pb-2">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="font-mono text-xs font-semibold text-[var(--accent)]">' + policy.id + '</span>' +
+                  '<span class="text-xs text-[var(--muted-foreground)]">' + escapeHtml(policy.version) + ' · 生效 ' + policy.effective + '</span>' +
+                '</div>' +
+                '<h3 class="text-sm font-bold mt-1">' + escapeHtml(policy.title) + '</h3>' +
+                '<div class="text-xs text-[var(--muted-foreground)]">制定單位：' + escapeHtml(policy.unit) + '</div>' +
+              '</div>' +
+              '<div class="space-y-2 max-h-[520px] overflow-y-auto pr-1">' + clausesHtml + '</div>' +
+            '</div>' +
+            '<div class="lg:col-span-7">' + rightPane + '</div>' +
+          '</div>' +
+        '</section>';
+      }
+
+      // ---------- Tab 2: Routine Submission & Browser Extension Overlay ----------
+      function renderSubmitTab() {
+        var taskOptions = state.tasks.map(function (t) {
+          var label = '[' + t.period + '] ' + t.specName + '（' + t.unit + '）';
+          if (t.status === 'confirmed') label += ' [已確認]';
+          else if (t.status === 'submitted') label += ' [審核中]';
+          return '<option value="' + t.id + '"' + (t.id === state.selectedTaskId ? ' selected' : '') + '>' + escapeHtml(label) + '</option>';
+        }).join('');
+
+        var selectedTask = state.tasks.find(function (t) { return t.id === state.selectedTaskId; }) || state.tasks[0];
+
+        var presetButtons = TEST_PRESETS.map(function (p) {
+          var active = state.selectedPresetId === p.id;
+          return '<button type="button" data-select-preset="' + p.id + '" class="text-left text-xs px-2.5 py-2 rounded border cursor-pointer ' +
+            (active ? 'border-[var(--primary)] soft-info font-medium' : 'border-[var(--border)] bg-[var(--content)] hover:bg-[var(--secondary)]') + '">' +
+            escapeHtml(p.label) +
+          '</button>';
+        }).join('');
+
+        var taskListHtml = state.tasks.map(function (t) {
+          var active = t.id === selectedTask.id;
+          return '<div class="p-2.5 rounded border flex flex-wrap items-center justify-between gap-2 ' +
+            (active ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--card-border)] bg-[var(--card)]') + '">' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="font-mono text-xs text-[var(--muted-foreground)]">' + t.period + '</span>' +
+                '<span class="text-xs font-semibold">' + escapeHtml(t.specName) + '</span>' +
+                riskBadge(t.riskLevel) +
+              '</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">' + escapeHtml(t.unit) + ' · 期限 ' + t.dueDate +
+                (t.noRecordReason ? ' · <span class="text-[var(--success)]">無紀錄申報：' + escapeHtml(t.noRecordReason) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5">' +
+              lightBadge(t.light) +
+              '<button type="button" data-pick-task="' + t.id + '" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] cursor-pointer hover:opacity-80">選取</button>' +
+              (t.status === 'open' ? '<button type="button" data-open-norecord="' + t.id + '" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:bg-[var(--secondary)]">無紀錄</button>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        var noRecordPanel = '';
+        if (state.noRecordTaskTarget) {
+          noRecordPanel = '<div class="p-3 rounded border border-[var(--border)] bg-[var(--content)] space-y-2">' +
+            '<div class="text-xs font-semibold">申報「本期無紀錄」（TASK-14）— 任務 ' + escapeHtml(state.noRecordTaskTarget) + '</div>' +
+            '<div class="flex flex-col sm:flex-row gap-2">' +
+              '<input id="input-norecord-reason" type="text" value="' + escapeHtml(state.noRecordReasonDraft) + '" placeholder="請填寫本期無紀錄理由（例：本期經核准停開、本月無急救車啟用事件）" class="flex-1 text-xs px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />' +
+              '<div class="flex gap-1.5">' +
+                '<button type="button" id="btn-confirm-norecord" class="text-xs px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium">送出申報（主管認可轉綠）</button>' +
+                '<button type="button" id="btn-cancel-norecord" class="text-xs px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer">取消</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }
+
+        // Result preview after AI inspection
+        var previewHtml = '';
+        if (state.lastCheckPreview) {
+          var r = state.lastCheckPreview;
+          if (r.intercepted) {
+            previewHtml = '<div class="p-4 rounded border soft-bad bg-[var(--card)] space-y-2">' +
+              '<div class="text-sm font-bold">🚫 上傳內容與任務不符 — AI 即時攔截（CLS-02）</div>' +
+              '<p class="text-xs">' + escapeHtml(r.message) + '</p>' +
+              '<div class="text-xs opacity-90">偵測類型：' + escapeHtml(r.detectedType) + ' ｜ 任務預期：' + escapeHtml(r.expectedType) + '</div>' +
+            '</div>';
+          } else {
+            var elsHtml = r.elementsResult.map(function (el) {
+              var cls = el.status === 'present' ? 'soft-ok' : el.status === 'partial' ? 'soft-warn' : 'soft-bad';
+              var icon = el.status === 'present' ? '✓ 齊全' : el.status === 'partial' ? '◐ 部分' : '✗ 缺漏';
+              return '<div class="p-2 rounded border border-[var(--card-border)] bg-[var(--content)] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">' +
+                '<div class="text-xs font-medium">' + escapeHtml(el.name) + '</div>' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="text-xs text-[var(--muted-foreground)] font-mono truncate max-w-xs">' + escapeHtml(el.quote) + '</span>' +
+                  '<span class="text-xs px-1.5 py-0.5 rounded border ' + cls + ' font-medium whitespace-nowrap">' + icon + '</span>' +
+                '</div>' +
+              '</div>';
+            }).join('');
+
+            var findsHtml = r.findings.map(function (f) {
+              return '<div class="p-2.5 rounded border soft-warn text-xs space-y-1">' +
+                '<div class="font-semibold">⚖️ 一致性比對發現（CON-01）：' + escapeHtml(f.policyClause) + '</div>' +
+                '<div><span class="opacity-80">紀錄原文：</span>' + escapeHtml(f.recordQuote) + '</div>' +
+                '<div>' + escapeHtml(f.explanation) + '</div>' +
+              '</div>';
+            }).join('');
+
+            var routeNote = r.aiPassed
+              ? '<div class="p-2.5 rounded border soft-ok text-xs font-medium">✅ AI 要素與一致性通過（信心值 ' + r.confidence + '）→ 分流至【第一層：單位主管認可】，不佔用 2 位品管佇列！</div>'
+              : '<div class="p-2.5 rounded border soft-bad text-xs space-y-2">' +
+                  '<div class="font-medium">⚠️ 檢核未通過 ' + gradeBadge(r.grade, r.isImmediateRisk) + ' → 將派送至【第二層：2 位品管例外審核佇列】</div>' +
+                  '<div class="flex flex-col sm:flex-row gap-2">' +
+                    '<input id="input-override-reason" type="text" value="' + escapeHtml(state.overrideReasonDraft) + '" placeholder="若需強送（TASK-16），請填寫承辦人說明理由..." class="flex-1 text-xs px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />' +
+                    '<button type="button" id="btn-submit-override" class="text-xs px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium whitespace-nowrap">附說明送出（進品管例外佇列）</button>' +
+                  '</div>' +
+                '</div>';
+
+            previewHtml = '<div class="p-4 rounded border border-[var(--border)] bg-[var(--card)] space-y-3">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">' +
+                '<div class="text-sm font-bold">AI 即時檢核報告（SHA-256：<span class="font-mono text-xs">' + shortHash(r.contentHash) + '</span>）</div>' +
+                '<span class="text-xs text-[var(--muted-foreground)]">來源：' + (r.sourceChannel === 'browser_extension' ? '瀏覽器擴充側邊欄 (INT-04)' : '網頁直接上傳') + '</span>' +
+              '</div>' +
+              routeNote +
+              '<div class="space-y-1.5">' + elsHtml + '</div>' +
+              (findsHtml ? '<div class="space-y-2">' + findsHtml + '</div>' : '') +
+              (r.aiPassed ? '<div class="flex justify-end"><button type="button" id="btn-commit-pass" class="px-4 py-2 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90">確認送出至單位主管（第一層認可）</button></div>' : '') +
+            '</div>';
+          }
+        }
+
+        // Workspace switches between Web Upload mode & Browser Extension Coexistence mode
+        var actionWorkspace = '';
+        if (state.submitMode === 'extension') {
+          actionWorkspace = '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
+            '<div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded overflow-hidden">' +
+              '<div class="bg-[var(--content)] border-b border-[var(--border)] px-3 py-2 flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2 text-xs font-semibold">' +
+                  '<span>🏢 院內既有商業 KM 系統（外掛覆蓋模式）</span>' +
+                  '<span class="px-1.5 py-0.5 rounded border soft-ok">L1 排程同步已連線</span>' +
+                '</div>' +
+                '<span class="font-mono text-xs text-[var(--muted-foreground)] truncate max-w-xs">' + escapeHtml(state.submitDeepLink || 'https://km.demo-hospital.local/docs/draft') + '</span>' +
+              '</div>' +
+              '<div class="p-4 space-y-3">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] border-b border-[var(--card-border)] pb-2">' +
+                  '<span>檔名：<strong class="text-[var(--foreground)]">' + escapeHtml(state.submitFilename) + '</strong></span>' +
+                  '<span>單位：' + escapeHtml(state.submitUnit) + ' ｜ 期間：' + escapeHtml(state.submitPeriod) + '</span>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-xs text-[var(--muted-foreground)] mb-1">模擬既有 KM 頁面預覽／可自行編輯紀錄內文測試 AI 檢核，或上傳 .txt / .md 檔：</label>' +
+                  '<textarea id="textarea-submit-content" rows="9" class="w-full text-xs font-mono p-2.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]">' + escapeHtml(state.submitText) + '</textarea>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<input id="file-upload-input" type="file" accept=".txt,.md,.csv,.json" class="text-xs text-[var(--muted-foreground)] max-w-xs" />' +
+                  '<span class="text-xs text-[var(--muted-foreground)]">原檔保留於既有 KM 不搬家（ADR-0004）</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="lg:col-span-5 bg-[var(--sidebar)] border-2 border-[var(--primary)] rounded p-4 space-y-3">' +
+              '<div class="border-b border-[var(--border)] pb-2">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-xs font-bold text-[var(--accent)]">🧩 AIKM Browser Extension 側邊欄（INT-04）</span>' +
+                  '<span class="text-xs px-1.5 py-0.5 rounded border soft-info">GPO 私有派送</span>' +
+                '</div>' +
+                '<p class="text-xs text-[var(--muted-foreground)] mt-1">鎖定僅於 *.demo-hospital.local 網域生效・不連外網・沿用員工 SSO 權限，無需既有 KM 開放 API。</p>' +
+              '</div>' +
+              '<div class="space-y-2 text-xs">' +
+                '<label class="block font-medium">對應我的待繳任務（不需懂評鑑條款）：</label>' +
+                '<select id="select-submit-task" class="w-full text-xs px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">' + taskOptions + '</select>' +
+                '<div class="p-2 rounded bg-[var(--card)] border border-[var(--card-border)] space-y-1">' +
+                  '<div class="text-[var(--muted-foreground)]">自動擷取資訊（可設定 DOM 規則＋手動退回）：</div>' +
+                  '<div class="font-mono truncate">Deep Link: ' + escapeHtml(state.submitDeepLink || '（手動模式）') + '</div>' +
+                  '<div>單位：<span class="font-medium">' + escapeHtml(state.submitUnit) + '</span> ｜ 期間：<span class="font-medium">' + escapeHtml(state.submitPeriod) + '</span></div>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" id="btn-run-check" class="w-full py-2.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">' +
+                '一鍵擷取頁面並送地端 AIKM 檢核' +
+              '</button>' +
+            '</div>' +
+          '</div>';
+        } else {
+          actionWorkspace = '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-3">' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">' +
+              '<div class="sm:col-span-2">' +
+                '<label class="block text-[var(--muted-foreground)] mb-1">繳交任務（自動帶入條款與規格關聯）：</label>' +
+                '<select id="select-submit-task" class="w-full text-xs px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]">' + taskOptions + '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-[var(--muted-foreground)] mb-1">檔案名稱：</label>' +
+                '<input id="input-submit-filename" type="text" value="' + escapeHtml(state.submitFilename) + '" class="w-full text-xs px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" />' +
+              '</div>' +
+            '</div>' +
+            '<textarea id="textarea-submit-content" rows="8" class="w-full text-xs font-mono p-2.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]">' + escapeHtml(state.submitText) + '</textarea>' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<input id="file-upload-input" type="file" accept=".txt,.md,.csv,.json" class="text-xs text-[var(--muted-foreground)]" />' +
+              '<button type="button" id="btn-run-check" class="px-4 py-2 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">執行 AI 歸類、要素與一致性檢查</button>' +
+            '</div>' +
+          '</div>';
+        }
+
+        return '<section class="space-y-4">' +
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 flex flex-wrap items-center justify-between gap-3">' +
+            '<div>' +
+              '<h2 class="text-base font-bold">情境 UC-02 &amp; ADR-0023：承辦繳交與既有 KM 擴充側邊欄</h2>' +
+              '<p class="text-xs text-[var(--muted-foreground)] mt-0.5">選擇模擬測試案例或自行編輯文字，體驗 CLS-02 錯檔攔截、要素出處比對與自動分流</p>' +
+            '</div>' +
+            '<div class="inline-flex rounded border border-[var(--border)] overflow-hidden text-xs">' +
+              '<button type="button" data-submit-mode="extension" class="px-3 py-1.5 cursor-pointer ' + (state.submitMode === 'extension' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'bg-[var(--card)] text-[var(--muted-foreground)]') + '">既有 KM＋擴充側邊欄</button>' +
+              '<button type="button" data-submit-mode="web" class="px-3 py-1.5 cursor-pointer ' + (state.submitMode === 'web' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'bg-[var(--card)] text-[var(--muted-foreground)]') + '">AIKM 網頁直接上傳</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-2.5">' +
+            '<div class="text-xs font-semibold">快速載入測試情境（點選即可測試對應情境）：</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">' + presetButtons + '</div>' +
+          '</div>' +
+          actionWorkspace +
+          previewHtml +
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-2.5">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<h3 class="text-sm font-semibold">📋 我的待繳清單（共 ' + state.tasks.length + ' 期任務）</h3>' +
+              '<span class="text-xs text-[var(--muted-foreground)]">含從頁籤①新定稿的任務</span>' +
+            '</div>' +
+            noRecordPanel +
+            '<div class="space-y-2">' + taskListHtml + '</div>' +
+          '</div>' +
+        '</section>';
+      }
+
+      // ---------- Tab 3: Two-Tier Human Review & QC Queue ----------
+      function renderReviewTab() {
+        var tier1Total = state.submissions.filter(function (s) { return s.reviewTier === 'unit_manager_only' || s.reviewTier === 'qc_sample'; }).length;
+        var allSubs = state.submissions.length;
+        var offloadPct = allSubs ? Math.round((tier1Total / allSubs) * 100) : 0;
+
+        var tier1List = state.submissions.filter(function (s) { return s.reviewTier === 'unit_manager_only' || (s.reviewTier === 'qc_sample' && s.managerStatus === 'signed'); });
+        var qcQueue = state.submissions.filter(function (s) { return (s.reviewTier === 'qc_exception' || s.reviewTier === 'qc_sample') && s.qcStatus === 'pending'; });
+        // Sort QC queue: Immediate Risk -> Grade severity -> Risk -> Date
+        var gradeRank = { major_nc: 3, minor_nc: 2, observation: 1, ofi: 1 };
+        qcQueue.sort(function (a, b) {
+          if (a.isImmediateRisk !== b.isImmediateRisk) return a.isImmediateRisk ? -1 : 1;
+          var ga = gradeRank[a.grade] || 0;
+          var gb = gradeRank[b.grade] || 0;
+          if (ga !== gb) return gb - ga;
+          return a.createdAt.localeCompare(b.createdAt);
+        });
+
+        var tier1Html = tier1List.length ? tier1List.map(function (s) {
+          return '<div class="p-3 rounded border border-[var(--card-border)] bg-[var(--content)] space-y-2">' +
+            '<div class="flex flex-wrap items-start justify-between gap-2">' +
+              '<div>' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                  '<span class="font-mono text-xs text-[var(--muted-foreground)]">' + s.id + '</span>' +
+                  '<span class="text-xs font-semibold">' + escapeHtml(s.specName) + '</span>' +
+                  '<span class="text-xs text-[var(--muted-foreground)]">(' + escapeHtml(s.unit) + ' · ' + escapeHtml(s.period) + ')</span>' +
+                  (s.sampled ? '<span class="text-xs px-1.5 py-0.5 rounded border soft-info">🎯 已抽樣進品管覆核</span>' : '') +
+                  (s.tampered ? '<span class="text-xs px-1.5 py-0.5 rounded border soft-bad font-semibold">⚠ 原檔變動需重審 (DOC-06)</span>' : '') +
+                '</div>' +
+                '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">檔案：' + escapeHtml(s.filename) + ' ｜ 雜湊：<span class="font-mono">' + shortHash(s.contentHash) + '</span></div>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                (s.managerStatus === 'pending'
+                  ? '<button type="button" data-manager-sign="' + s.id + '" class="text-xs px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium">主管簽核認可（鎖存 WORM）</button>'
+                  : '<span class="text-xs px-2 py-0.5 rounded border soft-ok font-medium">✓ 主管已認可</span>' +
+                    (!s.tampered ? '<button type="button" data-simulate-tamper="' + s.id + '" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:bg-[var(--secondary)]">模擬外部原檔被改 (DOC-06)</button>' : '')) +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('') : '<div class="text-xs text-[var(--muted-foreground)]">目前尚無第一層常規案件，可至頁籤②提交「合規案例」測試。</div>';
+
+        var qcBatchCandidates = qcQueue.filter(function (s) { return !s.isImmediateRisk && s.grade !== 'major_nc'; });
+
+        var qcHtml = qcQueue.length ? qcQueue.map(function (s) {
+          var expanded = state.expandedQcId === s.id;
+          var isSample = s.reviewTier === 'qc_sample';
+          return '<div class="p-3 rounded border ' + (s.isImmediateRisk ? 'border-[var(--error)]' : 'border-[var(--border)]') + ' bg-[var(--card)] space-y-2.5">' +
+            '<div class="flex flex-wrap items-start justify-between gap-2">' +
+              '<div class="space-y-1">' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                  '<span class="font-mono text-xs text-[var(--muted-foreground)]">' + s.id + '</span>' +
+                  '<span class="text-xs font-bold">' + escapeHtml(s.specName) + '</span>' +
+                  '<span class="text-xs text-[var(--muted-foreground)]">' + escapeHtml(s.unit) + ' · ' + escapeHtml(s.period) + '</span>' +
+                  (isSample ? '<span class="text-xs px-2 py-0.5 rounded border soft-info font-medium">風險抽樣覆核 (REV-04)</span>' : gradeBadge(s.grade, s.isImmediateRisk)) +
+                '</div>' +
+                '<div class="text-xs text-[var(--muted-foreground)]">' + escapeHtml(s.filename) + (s.overrideReason ? ' ｜ 承辦說明：「' + escapeHtml(s.overrideReason) + '」' : '') + '</div>' +
+              '</div>' +
+              '<button type="button" data-toggle-qc="' + s.id + '" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] cursor-pointer">' + (expanded ? '收合比對' : '展開審核') + '</button>' +
+            '</div>' +
+            (expanded ? (
+              '<div class="pt-2 border-t border-[var(--card-border)] space-y-3">' +
+                (s.findings.length ? s.findings.map(function (f) {
+                  return '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' +
+                    '<div class="p-2.5 rounded border border-[var(--card-border)] bg-[var(--content)]"><div class="font-semibold text-[var(--accent)] mb-1">📘 辦法規定（P）</div>' + escapeHtml(f.policyClause) + '</div>' +
+                    '<div class="p-2.5 rounded border border-[var(--card-border)] bg-[var(--content)]"><div class="font-semibold text-[var(--warning)] mb-1">📄 紀錄原文（D/C）</div>' + escapeHtml(f.recordQuote) + '<div class="mt-1 text-[var(--muted-foreground)]">' + escapeHtml(f.explanation) + '</div></div>' +
+                  '</div>';
+                }).join('') : '<div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] p-2.5 rounded">此筆為第一層主管認可後之抽樣覆核案件，AI 判定各必備要素皆齊全。</div>') +
+                (isSample
+                  ? '<div class="flex flex-wrap gap-2">' +
+                      '<button type="button" data-qc-sample-pass="' + s.id + '" class="text-xs px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium">✓ 抽樣覆核通過（納黃金集參考）</button>' +
+                      '<button type="button" data-qc-sample-fail="' + s.id + '" class="text-xs px-3 py-1.5 rounded border soft-bad cursor-pointer font-medium">✗ 發現重大缺漏 → 撤回確認並拉高抽樣率 (E6)</button>' +
+                    '</div>'
+                  : '<div class="p-2.5 rounded border border-[var(--card-border)] bg-[var(--content)] space-y-2">' +
+                      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' +
+                        '<input data-pdca-owner="' + s.id + '" type="text" value="' + escapeHtml(state.pdcaDraftOwner) + '" placeholder="改善負責人" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />' +
+                        '<input data-pdca-due="' + s.id + '" type="date" value="' + escapeHtml(state.pdcaDraftDue) + '" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />' +
+                      '</div>' +
+                      (s.grade === 'major_nc' && state.isoMode === 'iso_standard'
+                        ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' +
+                            '<input data-pdca-rc="' + s.id + '" type="text" value="' + escapeHtml(state.pdcaDraftRootCause) + '" placeholder="主要不符合須填寫：初步原因分析 (PDCA-04)" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />' +
+                            '<input data-pdca-ca="' + s.id + '" type="text" value="' + escapeHtml(state.pdcaDraftAction) + '" placeholder="矯正措施（下期紀錄檢查通過始得結案）" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />' +
+                          '</div>'
+                        : '') +
+                      '<div class="flex flex-wrap gap-2">' +
+                        '<button type="button" data-qc-accept-pdca="' + s.id + '" class="text-xs px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium">確認發現並開立 PDCA 改善行動</button>' +
+                        '<button type="button" data-qc-reject-golden="' + s.id + '" class="text-xs px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:bg-[var(--secondary)]">駁回 AI 誤判並標記納入黃金測試集 (REV-03)</button>' +
+                      '</div>' +
+                    '</div>') +
+              '</div>'
+            ) : '') +
+          '</div>';
+        }).join('') : '<div class="text-xs text-[var(--success)] font-medium p-3 rounded border soft-ok">🎉 目前 2 位品管待審例外佇列已清空！</div>';
+
+        var actionsHtml = state.actionItems.map(function (a) {
+          var closed = a.status === 'verified';
+          return '<div class="p-3 rounded border border-[var(--card-border)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="space-y-0.5">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="font-mono text-xs text-[var(--muted-foreground)]">' + a.id + '</span>' +
+                '<span class="text-xs font-semibold">' + escapeHtml(a.title) + '</span>' +
+                gradeBadge(a.grade, false) +
+                (closed ? '<span class="text-xs px-1.5 py-0.5 rounded border soft-ok">✓ 已附新證據結案</span>' : '<span class="text-xs px-1.5 py-0.5 rounded border soft-warn">進行中</span>') +
+              '</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">負責人：' + escapeHtml(a.owner) + ' ｜ 期限：' + a.dueDate + ' ｜ 結案規則：' + escapeHtml(a.verificationMode) + '</div>' +
+            '</div>' +
+            (!closed ? '<div class="flex flex-wrap gap-1.5">' +
+              '<button type="button" data-close-no-ev="' + a.id + '" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:bg-[var(--secondary)]">測試無證據直接結案</button>' +
+              '<button type="button" data-close-with-ev="' + a.id + '" class="text-xs px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium">附上新證據驗證結案 (PDCA-02)</button>' +
+            '</div>' : '') +
+          '</div>';
+        }).join('');
+
+        return '<section class="space-y-4">' +
+          '<!-- 2-person QC Workload & Sampling Control Dashboard -->' +
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-3">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div>' +
+                '<h2 class="text-base font-bold">情境 UC-03 &amp; ADR-0022：二層人審分流與 2 位品管負荷控管</h2>' +
+                '<p class="text-xs text-[var(--muted-foreground)] mt-0.5">常規過關案由單位主管第一層認可即生效；品管 2 人僅審核 6 類例外與風險分層抽樣案件</p>' +
+              '</div>' +
+              '<div class="inline-flex rounded border border-[var(--border)] overflow-hidden text-xs">' +
+                '<button type="button" data-iso-mode="iso_standard" class="px-2.5 py-1 cursor-pointer ' + (state.isoMode === 'iso_standard' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'bg-[var(--card)] text-[var(--muted-foreground)]') + '">ISO 差異化流程</button>' +
+                '<button type="button" data-iso-mode="simplified" class="px-2.5 py-1 cursor-pointer ' + (state.isoMode === 'simplified' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'bg-[var(--card)] text-[var(--muted-foreground)]') + '">非 ISO 簡易模式</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">' +
+              '<div class="p-3 rounded border border-[var(--card-border)] bg-[var(--content)]"><div class="text-[var(--muted-foreground)]">第一層分流減負比</div><div class="text-lg font-bold font-mono tabular-nums mt-0.5">' + offloadPct + '%</div><div class="text-[var(--muted-foreground)]">由單位主管承接常規件</div></div>' +
+              '<div class="p-3 rounded border border-[var(--card-border)] bg-[var(--content)]"><div class="text-[var(--muted-foreground)]">品管待審例外＋抽樣</div><div class="text-lg font-bold font-mono tabular-nums mt-0.5">' + qcQueue.length + ' 件</div><div class="text-[var(--muted-foreground)]">依 立即風險→分級×風險 排序</div></div>' +
+              '<div class="p-3 rounded border border-[var(--card-border)] bg-[var(--content)]"><div class="text-[var(--muted-foreground)]">本週 2 位品管負荷</div><div class="text-lg font-bold font-mono tabular-nums mt-0.5">' + state.qcProcessedThisWeek + ' / ' + state.qcWeeklyCapacity + '</div><div class="text-[var(--muted-foreground)]">已消化 / 建議週容量 (REV-06)</div></div>' +
+              '<div class="p-3 rounded border border-[var(--card-border)] bg-[var(--content)]"><div class="text-[var(--muted-foreground)]">黃金測試集累積</div><div class="text-lg font-bold font-mono tabular-nums mt-0.5">' + state.goldenCasesCount + ' 案例</div><div class="text-[var(--muted-foreground)]">去識別化回流校正 AI (REV-03)</div></div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[var(--card-border)] text-xs">' +
+              '<label class="flex items-center justify-between gap-2 bg-[var(--content)] px-3 py-2 rounded"><span>高風險抽樣率：<strong class="font-mono tabular-nums">' + state.samplingRates.high + '%</strong></span><input data-rate-slider="high" type="range" min="5" max="100" step="5" value="' + state.samplingRates.high + '" class="accent-[var(--primary)] w-24" /></label>' +
+              '<label class="flex items-center justify-between gap-2 bg-[var(--content)] px-3 py-2 rounded"><span>中風險抽樣率：<strong class="font-mono tabular-nums">' + state.samplingRates.medium + '%</strong></span><input data-rate-slider="medium" type="range" min="0" max="50" step="5" value="' + state.samplingRates.medium + '" class="accent-[var(--primary)] w-24" /></label>' +
+              '<label class="flex items-center justify-between gap-2 bg-[var(--content)] px-3 py-2 rounded"><span>低風險抽樣率：<strong class="font-mono tabular-nums">' + state.samplingRates.low + '%</strong></span><input data-rate-slider="low" type="range" min="0" max="30" step="5" value="' + state.samplingRates.low + '" class="accent-[var(--primary)] w-24" /></label>' +
+            '</div>' +
+          '</div>' +
+
+          '<!-- Tier 1: Unit Manager Approval -->' +
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-3">' +
+            '<h3 class="text-sm font-bold">第一層：單位主管（R2）常規認可簽核清單（不進品管佇列）</h3>' +
+            '<div class="space-y-2">' + tier1Html + '</div>' +
+          '</div>' +
+
+          '<!-- Tier 2: 2 QC Reviewers Exception & Sample Queue -->' +
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-3">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<h3 class="text-sm font-bold">第二層：2 位品管（R3）例外與抽樣覆核佇列</h3>' +
+              (qcBatchCandidates.length ? '<button type="button" id="btn-qc-batch" class="text-xs px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--secondary)] cursor-pointer hover:opacity-80 font-medium">批次確認非重大／抽樣項目（' + qcBatchCandidates.length + ' 筆）(REV-06)</button>' : '') +
+            '</div>' +
+            '<div class="space-y-2.5">' + qcHtml + '</div>' +
+          '</div>' +
+
+          '<!-- PDCA & Noise-reduced Digest -->' +
+          '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
+            '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-2.5">' +
+              '<h3 class="text-sm font-bold">🔄 PDCA 改善追蹤閉環（PDCA-02／04）</h3>' +
+              '<div class="space-y-2">' + actionsHtml + '</div>' +
+            '</div>' +
+            '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-2.5">' +
+              '<div class="flex items-center justify-between"><h3 class="text-sm font-bold">📰 降噪彙整：觀察／改善機會週報（PDCA-03）</h3><span class="text-xs text-[var(--muted-foreground)]">不進審核佇列</span></div>' +
+              state.digestItems.map(function (d) {
+                return '<div class="p-2.5 rounded border border-[var(--card-border)] bg-[var(--content)] text-xs space-y-1">' +
+                  '<div class="flex items-center justify-between">' + gradeBadge(d.grade, false) + '<span class="text-[var(--muted-foreground)]">' + escapeHtml(d.unit) + ' · ' + d.date + '</span></div>' +
+                  '<div class="font-medium">' + escapeHtml(d.specName) + '</div>' +
+                  '<div class="text-[var(--muted-foreground)]">' + escapeHtml(d.summary) + '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+        '</section>';
+      }
+
+      // ---------- Tab 4: Dashboard, Readiness & One-Click Export ----------
+      function renderDashboardTab() {
+        var viewContent = '';
+        if (state.dashView === 'clause') {
+          viewContent = state.frameworks.map(function (fw) {
+            var rows = fw.clauses.map(function (cl) {
+              var r = computeClauseReadiness(cl);
+              var mismatch = (cl.signedByManager && r.light !== 'green') || (!cl.signedByManager && r.light === 'green');
+              return '<div class="p-3 rounded border border-[var(--card-border)] bg-[var(--content)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                '<div class="space-y-1 min-w-0 flex-1">' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<span class="font-mono text-xs font-bold text-[var(--accent)]">' + escapeHtml(cl.code) + '</span>' +
+                    '<span class="text-xs sm:text-sm font-semibold">' + escapeHtml(cl.title) + '</span>' +
+                    lightBadge(r.light, r.done + '/' + r.total + ' 期 (' + r.pct + '%)') +
+                  '</div>' +
+                  (cl.summary
+                    ? '<div class="text-xs text-[var(--muted-foreground)]">' + escapeHtml(cl.summary) + '</div>'
+                    : '<div class="text-xs text-[var(--muted-foreground)] italic">（依 ADR-0003 著作權政策：structure_only 框架不儲存條文原文與摘要）</div>') +
+                  '<div class="text-xs text-[var(--muted-foreground)]">關聯規格：' + escapeHtml(cl.specIds.join('、')) + '</div>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  (cl.signedByManager
+                    ? '<span class="text-xs px-2 py-1 rounded border soft-ok font-medium">✍ 主管已簽署準備度</span>'
+                    : '<span class="text-xs px-2 py-1 rounded border soft-muted">尚未簽署</span>') +
+                  (mismatch ? '<span class="text-xs px-2 py-1 rounded border soft-warn font-medium">⚠ 簽署與燈號不一致 (SIGN-06)</span>' : '') +
+                  '<button type="button" data-toggle-clause-sign="' + fw.id + ':' + cl.code + '" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:bg-[var(--secondary)]">' + (cl.signedByManager ? '撤銷簽署' : '簽署認可') + '</button>' +
+                '</div>' +
+              '</div>';
+            }).join('');
+
+            return '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-3">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">' +
+                '<h3 class="text-sm font-bold">' + escapeHtml(fw.name) + '</h3>' +
+                '<span class="text-xs px-2 py-0.5 rounded border soft-info font-mono">text_policy = ' + fw.textPolicy + '</span>' +
+              '</div>' +
+              '<div class="space-y-2">' + rows + '</div>' +
+            '</div>';
+          }).join('');
+        } else if (state.dashView === 'unit') {
+          var units = {};
+          state.tasks.forEach(function (t) {
+            if (!units[t.unit]) units[t.unit] = [];
+            units[t.unit].push(t);
+          });
+          viewContent = '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + Object.keys(units).map(function (u) {
+            var list = units[u];
+            var done = list.filter(function (t) { return t.light === 'green'; }).length;
+            var pct = Math.round((done / list.length) * 100);
+            return '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-2.5">' +
+              '<div class="flex items-center justify-between"><h3 class="text-sm font-bold">' + escapeHtml(u) + '</h3><span class="font-mono text-sm font-bold tabular-nums">' + pct + '% (' + done + '/' + list.length + ')</span></div>' +
+              '<div class="space-y-1.5">' + list.map(function (t) {
+                return '<div class="flex items-center justify-between gap-2 text-xs p-2 rounded bg-[var(--content)]">' +
+                  '<span>' + escapeHtml(t.period) + ' · ' + escapeHtml(t.specName) + '</span>' + lightBadge(t.light) +
+                '</div>';
+              }).join('') + '</div>' +
+            '</div>';
+          }).join('') + '</div>';
+        } else {
+          viewContent = '<div class="bg-[var(--card)] border border-[var(--border)] rounded overflow-x-auto">' +
+            '<table class="w-full text-left border-collapse text-xs">' +
+              '<thead><tr class="bg-[var(--content)] border-b border-[var(--border)] text-[var(--muted-foreground)]">' +
+                '<th class="p-2.5">期間</th><th class="p-2.5">證據規格</th><th class="p-2.5">單位</th><th class="p-2.5">風險</th><th class="p-2.5">期限</th><th class="p-2.5">燈號</th>' +
+              '</tr></thead>' +
+              '<tbody>' + state.tasks.map(function (t) {
+                return '<tr class="border-b border-[var(--card-border)]">' +
+                  '<td class="p-2.5 font-mono">' + escapeHtml(t.period) + '</td>' +
+                  '<td class="p-2.5 font-medium">' + escapeHtml(t.specName) + '</td>' +
+                  '<td class="p-2.5">' + escapeHtml(t.unit) + '</td>' +
+                  '<td class="p-2.5">' + riskBadge(t.riskLevel) + '</td>' +
+                  '<td class="p-2.5 font-mono">' + escapeHtml(t.dueDate) + '</td>' +
+                  '<td class="p-2.5">' + lightBadge(t.light) + '</td>' +
+                '</tr>';
+              }).join('') + '</tbody>' +
+            '</table>' +
+          '</div>';
+        }
+
+        var csvBlock = state.csvPreview ? '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-2">' +
+          '<div class="flex items-center justify-between"><h3 class="text-sm font-bold">📄 一鍵匯出佐證清單預覽（僅含已確認證據，遵守 TASK-11）</h3><button type="button" id="btn-close-csv" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">關閉預覽</button></div>' +
+          '<pre class="text-xs font-mono p-3 rounded bg-[var(--content)] overflow-x-auto whitespace-pre">' + escapeHtml(state.csvPreview) + '</pre>' +
+        '</div>' : '';
+
+        return '<section class="space-y-4">' +
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 flex flex-wrap items-center justify-between gap-3">' +
+            '<div>' +
+              '<h2 class="text-base font-bold">三視角燈號、客觀準備度與一鍵匯出佐證清單（UC-05）</h2>' +
+              '<p class="text-xs text-[var(--muted-foreground)] mt-0.5">同一份「感染管制委員會會議紀錄」同時滿足醫院評鑑 3.1 與 ISO 9001 §9.3（跨框架複用）</p>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-2">' +
+              '<button type="button" id="btn-export-csv" class="px-3.5 py-2 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">⬇ 一鍵匯出佐證清單 (CSV)</button>' +
+              '<button type="button" id="btn-export-json" class="px-3.5 py-2 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium cursor-pointer hover:opacity-80">⬇ 匯出稽核與 AI 軌跡 (JSON)</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="inline-flex rounded border border-[var(--border)] overflow-hidden text-xs bg-[var(--card)]">' +
+            '<button type="button" data-dash-view="clause" class="px-3 py-1.5 cursor-pointer ' + (state.dashView === 'clause' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'text-[var(--muted-foreground)]') + '">條款視角（跨框架）</button>' +
+            '<button type="button" data-dash-view="unit" class="px-3 py-1.5 cursor-pointer ' + (state.dashView === 'unit' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'text-[var(--muted-foreground)]') + '">單位視角</button>' +
+            '<button type="button" data-dash-view="task" class="px-3 py-1.5 cursor-pointer ' + (state.dashView === 'task' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'text-[var(--muted-foreground)]') + '">任務視角</button>' +
+          '</div>' +
+          csvBlock +
+          viewContent +
+        '</section>';
+      }
+
+      // ---------- Tab 5: Audit Log, AI Lineage & DB Guard Tests ----------
+      function renderAuditTab() {
+        var triggerResultHtml = state.triggerTestOutput
+          ? '<div class="p-3 rounded border soft-bad text-xs font-mono space-y-1">' +
+              '<div class="font-bold">🛡️ 資料庫強制防線已攔截操作（' + escapeHtml(state.triggerTestOutput.rule) + '）：</div>' +
+              '<div>' + escapeHtml(state.triggerTestOutput.error) + '</div>' +
+            '</div>'
+          : '';
+
+        return '<section class="space-y-4">' +
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 flex flex-wrap items-center justify-between gap-3">' +
+            '<div>' +
+              '<h2 class="text-base font-bold">不可竄改稽核軌跡、AI 留痕與合規防線測試</h2>' +
+              '<p class="text-xs text-[var(--muted-foreground)] mt-0.5">驗證每次模型呼叫留痕（AIS-06）、不可變副本去重（DOC-10）與資料庫層著作權強制防線（ADR-0003）</p>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-2">' +
+              '<button type="button" id="btn-test-copyright" class="px-3 py-1.5 rounded border soft-bad text-xs font-medium cursor-pointer hover:opacity-80">測試 ADR-0003：寫入 ISO 條款原文</button>' +
+              '<button type="button" id="btn-test-appendonly" class="px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--secondary)] text-xs font-medium cursor-pointer hover:opacity-80">測試 AUD-02：修改稽核軌跡</button>' +
+            '</div>' +
+          '</div>' +
+          triggerResultHtml +
+
+          '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-2.5">' +
+            '<h3 class="text-sm font-bold">🔒 不可修改副本鎖存紀錄（archive_copy / SHA-256 去重）</h3>' +
+            '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs">' +
+              '<thead><tr class="bg-[var(--content)] border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="p-2">編號</th><th class="p-2">檔名</th><th class="p-2">SHA-256</th><th class="p-2">存放位置</th><th class="p-2">去重</th><th class="p-2">鎖定期限</th></tr></thead>' +
+              '<tbody>' + state.archiveCopies.map(function (a) {
+                return '<tr class="border-b border-[var(--card-border)]"><td class="p-2 font-mono">' + a.id + '</td><td class="p-2">' + escapeHtml(a.filename) + '</td><td class="p-2 font-mono">' + shortHash(a.sha256) + '</td><td class="p-2">' + escapeHtml(a.storageAdapter) + '</td><td class="p-2">' + (a.dedupReused ? '共用既有 Blob' : '新寫入') + '</td><td class="p-2 font-mono">' + a.lockedUntil + '</td></tr>';
+              }).join('') + '</tbody>' +
+            '</table></div>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
+            '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-2.5">' +
+              '<h3 class="text-sm font-bold">🤖 AI 模型呼叫紀錄（ai_run）</h3>' +
+              '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs">' +
+                '<thead><tr class="bg-[var(--content)] border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="p-2">任務</th><th class="p-2">模型</th><th class="p-2">提示詞</th><th class="p-2">輸入雜湊</th><th class="p-2">耗時</th></tr></thead>' +
+                '<tbody>' + state.aiRuns.slice(0, 12).map(function (r) {
+                  return '<tr class="border-b border-[var(--card-border)]"><td class="p-2 font-mono">' + r.task + '</td><td class="p-2">' + escapeHtml(r.model) + '</td><td class="p-2 font-mono">' + r.promptVer + '</td><td class="p-2 font-mono">' + r.inputHash + '</td><td class="p-2 font-mono tabular-nums">' + r.latencyMs + ' ms</td></tr>';
+                }).join('') + '</tbody>' +
+              '</table></div>' +
+            '</div>' +
+            '<div class="bg-[var(--card)] border border-[var(--border)] rounded p-4 space-y-2.5">' +
+              '<h3 class="text-sm font-bold">📜 只增不改稽核軌跡（audit_log）</h3>' +
+              '<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs">' +
+                '<thead><tr class="bg-[var(--content)] border-b border-[var(--border)] text-[var(--muted-foreground)]"><th class="p-2">時間</th><th class="p-2">執行者</th><th class="p-2">動作</th><th class="p-2">對象</th></tr></thead>' +
+                '<tbody>' + state.auditLogs.slice(0, 12).map(function (l) {
+                  return '<tr class="border-b border-[var(--card-border)]"><td class="p-2 font-mono whitespace-nowrap">' + l.at + '</td><td class="p-2">' + escapeHtml(l.actor) + '</td><td class="p-2">' + escapeHtml(l.action) + '</td><td class="p-2">' + escapeHtml(l.target) + '</td></tr>';
+                }).join('') + '</tbody>' +
+              '</table></div>' +
+            '</div>' +
+          '</div>' +
+        '</section>';
+      }
+
+      // ---------- Master Render & Event Delegation ----------
+      function render() {
+        renderChrome();
+        var main = document.getElementById('app-main');
+        if (state.activeTab === 'boot') main.innerHTML = renderBootTab();
+        else if (state.activeTab === 'submit') main.innerHTML = renderSubmitTab();
+        else if (state.activeTab === 'review') main.innerHTML = renderReviewTab();
+        else if (state.activeTab === 'dashboard') main.innerHTML = renderDashboardTab();
+        else main.innerHTML = renderAuditTab();
+
+        if (state.activeTab === 'boot' && state.highlightedClause) {
+          var parts = state.highlightedClause.split(':');
+          var el = document.getElementById('clause-' + parts[0] + '-' + parts[1]);
+          if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      // Global click delegation
+      document.addEventListener('click', function (e) {
+        var t = e.target;
+        var btn = t.closest ? t.closest('button') : null;
+        if (!btn) return;
+
+        if (btn.id === 'btn-reset-demo') {
+          state = createInitialState();
+          showToast('已重置 Demo 至初始模擬狀態。', 'info');
+          render();
+          return;
+        }
+
+        var tab = btn.getAttribute('data-tab');
+        if (tab) {
+          state.activeTab = tab;
+          render();
+          return;
+        }
+
+        // Tab 1 actions
+        var polId = btn.getAttribute('data-select-policy');
+        if (polId) {
+          state.selectedPolicyId = polId;
+          state.highlightedClause = null;
+          render();
+          return;
+        }
+
+        if (btn.id === 'btn-run-extract' || btn.id === 'btn-run-extract-top') {
+          var pol = POLICIES.find(function (p) { return p.id === state.selectedPolicyId; });
+          state.policyExtracted[pol.id] = true;
+          addAiRun('extract', pol.clauses.map(function (c) { return c.text; }).join('\n'), 780);
+          addAudit('S1 導入分析 Agent', 'AI 從辦法抽取證據規格草稿（' + pol.extractedDrafts.length + ' 項）', pol.id);
+          showToast('已完成「' + pol.id + '」抽取：產出 ' + pol.extractedDrafts.length + ' 項規格草稿、偵測 ' + pol.issues.length + ' 項辦法問題。', 'ok');
+          render();
+          return;
+        }
+
+        var jump = btn.getAttribute('data-jump-clause');
+        if (jump) {
+          state.highlightedClause = jump;
+          render();
+          return;
+        }
+
+        if (btn.id === 'btn-approve-policy') {
+          var curPol = POLICIES.find(function (p) { return p.id === state.selectedPolicyId; });
+          state.policyApproved[curPol.id] = true;
+          var addedCount = 0;
+          curPol.extractedDrafts.forEach(function (d) {
+            if (!state.specs.some(function (s) { return s.specId === d.specId; })) {
+              state.specs.push(Object.assign({}, d, { status: 'active' }));
+            }
+            var newTaskId = 'TSK-NEW-' + d.specId;
+            if (!state.tasks.some(function (tk) { return tk.id === newTaskId; })) {
+              state.tasks.push({
+                id: newTaskId,
+                specId: d.specId,
+                specName: d.name,
+                unit: d.applicableUnits[0] || curPol.unit,
+                period: '2026-12',
+                dueDate: '2026-12-31',
+                riskLevel: d.riskLevel,
+                status: 'open',
+                light: 'yellow',
+                noRecordReason: null
+              });
+              addedCount++;
+            }
+          });
+          addAudit('R3 品管人員', '核准定稿證據規格並產生各期任務（新增 ' + addedCount + ' 筆任務）', curPol.id);
+          showToast('已核准定稿「' + curPol.id + '」並產生 ' + addedCount + ' 筆待繳任務至頁籤②與④！', 'ok');
+          render();
+          return;
+        }
+
+        var issId = btn.getAttribute('data-queue-issue');
+        if (issId) {
+          state.policyIssuesQueued[issId] = true;
+          addAudit('R3 品管人員', '篩選辦法問題轉為文管修訂建議 (BOOT-14)', issId);
+          showToast('已將辦法問題 ' + issId + ' 轉送文管修訂建議清單。', 'ok');
+          render();
+          return;
+        }
+
+        // Tab 2 actions
+        var smode = btn.getAttribute('data-submit-mode');
+        if (smode) {
+          state.submitMode = smode;
+          render();
+          return;
+        }
+
+        var presetId = btn.getAttribute('data-select-preset');
+        if (presetId) {
+          var pr = TEST_PRESETS.find(function (x) { return x.id === presetId; });
+          if (pr) {
+            state.selectedPresetId = pr.id;
+            state.submitText = pr.text;
+            state.submitFilename = pr.filename;
+            state.submitUnit = pr.unit;
+            state.submitPeriod = pr.period;
+            state.submitDeepLink = pr.deepLink;
+            state.lastCheckPreview = null;
+            // Match a suitable task for the first 3 presets; for wrong_file keep current ICC task to trigger CLS-02
+            if (pr.id === 'preset_icc_pass') state.selectedTaskId = 'TSK-2026Q3-ICC';
+            else if (pr.id === 'preset_icc_fail') state.selectedTaskId = 'TSK-2026Q4-ICC';
+            else if (pr.id === 'preset_er_immediate') state.selectedTaskId = 'TSK-202611-ERC';
+            else if (pr.id === 'preset_wrong_file') state.selectedTaskId = 'TSK-2026Q3-ICC';
+            render();
+          }
+          return;
+        }
+
+        var pickTask = btn.getAttribute('data-pick-task');
+        if (pickTask) {
+          state.selectedTaskId = pickTask;
+          var tk = state.tasks.find(function (x) { return x.id === pickTask; });
+          if (tk) {
+            state.submitUnit = tk.unit;
+            state.submitPeriod = tk.period;
+            state.lastCheckPreview = null;
+          }
+          render();
+          return;
+        }
+
+        var openNoRec = btn.getAttribute('data-open-norecord');
+        if (openNoRec) {
+          state.noRecordTaskTarget = openNoRec;
+          state.noRecordReasonDraft = '';
+          render();
+          return;
+        }
+        if (btn.id === 'btn-cancel-norecord') {
+          state.noRecordTaskTarget = null;
+          render();
+          return;
+        }
+        if (btn.id === 'btn-confirm-norecord') {
+          var reasonInput = document.getElementById('input-norecord-reason');
+          var reason = (reasonInput ? reasonInput.value.trim() : '');
+          if (!reason) { showToast('請先填寫本期無紀錄理由。', 'warn'); return; }
+          var nt = state.tasks.find(function (x) { return x.id === state.noRecordTaskTarget; });
+          if (nt) {
+            nt.status = 'confirmed';
+            nt.light = 'green';
+            nt.noRecordReason = reason;
+            addAudit('R1/R2 承辦與主管', '申報本期無紀錄並認可轉綠 (TASK-14)', nt.id + '：' + reason);
+            showToast('已完成「無紀錄申報」並由主管認可，燈號已轉綠！', 'ok');
+          }
+          state.noRecordTaskTarget = null;
+          render();
+          return;
+        }
+
+        if (btn.id === 'btn-run-check') {
+          var ta = document.getElementById('textarea-submit-content');
+          var fnInput = document.getElementById('input-submit-filename');
+          if (ta) state.submitText = ta.value;
+          if (fnInput) state.submitFilename = fnInput.value;
+          var taskObj = state.tasks.find(function (x) { return x.id === state.selectedTaskId; }) || state.tasks[0];
+          var channel = state.submitMode === 'extension' ? 'browser_extension' : 'web_upload';
+          var res = runAiInspection(taskObj, state.submitFilename, state.submitUnit, state.submitPeriod, state.submitText, channel, state.submitDeepLink);
+          state.lastCheckPreview = res;
+          if (res.intercepted) {
+            addAudit('系統／AI', 'CLS-02 即時攔截錯檔上傳', taskObj.id + ' ← ' + state.submitFilename);
+            showToast('CLS-02 偵測檔案類型不符並已攔截！', 'error');
+          } else if (res.isImmediateRisk) {
+            // Auto-dispatch immediate risk right into Tier 2 QC queue as urgent!
+            commitSubmission(taskObj, res, '系統自動緊急派送（立即風險）');
+            showToast('🚨 偵測立即風險（病安）！已直接置頂送入 2 位品管緊急審核佇列！', 'error');
+          } else if (!res.aiPassed) {
+            showToast('AI 檢核發現缺漏或不一致，請補件或填寫說明送出（TASK-16）。', 'warn');
+          } else {
+            showToast('AI 檢核通過！可點選「確認送出至單位主管（第一層認可）」。', 'ok');
+          }
+          render();
+          return;
+        }
+
+        if (btn.id === 'btn-commit-pass') {
+          var passTask = state.tasks.find(function (x) { return x.id === state.selectedTaskId; }) || state.tasks[0];
+          commitSubmission(passTask, state.lastCheckPreview, null);
+          state.lastCheckPreview = null;
+          showToast('已送至頁籤③【第一層：單位主管常規認可清單】，不佔用 2 位品管佇列！', 'ok');
+          render();
+          return;
+        }
+
+        if (btn.id === 'btn-submit-override') {
+          var ovInput = document.getElementById('input-override-reason');
+          var ovReason = ovInput ? ovInput.value.trim() : '';
+          if (!ovReason) { showToast('TASK-16 規定 AI 未過檢送出必須填寫說明理由！', 'warn'); return; }
+          var failTask = state.tasks.find(function (x) { return x.id === state.selectedTaskId; }) || state.tasks[0];
+          commitSubmission(failTask, state.lastCheckPreview, ovReason);
+          state.lastCheckPreview = null;
+          state.overrideReasonDraft = '';
+          showToast('已附說明送出（特別標示），派送至頁籤③【第二層：品管審核佇列】！', 'warn');
+          render();
+          return;
+        }
+
+        // Tab 3 actions
+        var mgrSignId = btn.getAttribute('data-manager-sign');
+        if (mgrSignId) {
+          var sub = state.submissions.find(function (s) { return s.id === mgrSignId; });
+          if (sub) {
+            sub.managerStatus = 'signed';
+            sub.managerSignHash = sha256('SIGN:單位主管:' + sub.contentHash);
+            var arc = storeArchiveCopy(sub);
+            var tObj = state.tasks.find(function (tk) { return tk.id === sub.taskId; });
+            var specObj = state.specs.find(function (sp) { return sp.specId === sub.specId; });
+            var riskKey = specObj ? specObj.riskLevel : 'medium';
+            var rate = state.samplingRates[riskKey] || 10;
+            // Deterministic or probability roll (ensure at least visible sampling behavior)
+            var hitSample = (Math.random() * 100) < rate;
+            if (tObj) {
+              tObj.status = 'confirmed';
+              tObj.light = 'green';
+            }
+            if (hitSample) {
+              sub.reviewTier = 'qc_sample';
+              sub.sampled = true;
+              sub.qcStatus = 'pending';
+            }
+            addAudit('R2 單位主管', '第一層簽核認可並鎖存不可修改副本 ' + arc.id + (hitSample ? '（系統風險抽樣進 QC 覆核）' : ''), sub.id);
+            showToast('主管簽核完成！燈號已轉綠、鎖存 WORM 副本 ' + arc.id + (hitSample ? '，並依 ' + rate + '% 抽樣率抽入品管覆核。' : '。'), 'ok');
+          }
+          render();
+          return;
+        }
+
+        var tamperId = btn.getAttribute('data-simulate-tamper');
+        if (tamperId) {
+          var subT = state.submissions.find(function (s) { return s.id === tamperId; });
+          if (subT) {
+            subT.tampered = true;
+            subT.reviewTier = 'qc_exception';
+            subT.qcStatus = 'pending';
+            subT.grade = 'major_nc';
+            subT.findings.push({
+              policyClause: 'DOC-06 原檔完整性保護',
+              recordQuote: '外部檔案 SHA-256 異動（原：' + shortHash(subT.contentHash) + ' → 新：' + shortHash(sha256('TAMPERED-' + subT.id)) + '）',
+              explanation: '偵測已確認證據之外部原檔在未經改版程序下被修改，燈號自動轉為需重審！'
+            });
+            var taskT = state.tasks.find(function (tk) { return tk.id === subT.taskId; });
+            if (taskT) { taskT.light = 'red'; taskT.status = 'open'; }
+            addAudit('系統監控', '偵測外部原檔變動，燈號轉紅並重送品管重審 (DOC-06)', subT.id);
+            showToast('⚠ DOC-06 偵測外部原檔被修改！燈號已轉紅並通知負責人與品管重審！', 'error');
+          }
+          render();
+          return;
+        }
+
+        var toggleQc = btn.getAttribute('data-toggle-qc');
+        if (toggleQc) {
+          state.expandedQcId = state.expandedQcId === toggleQc ? null : toggleQc;
+          render();
+          return;
+        }
+
+        if (btn.id === 'btn-qc-batch') {
+          var targets = state.submissions.filter(function (s) {
+            return (s.reviewTier === 'qc_exception' || s.reviewTier === 'qc_sample') && s.qcStatus === 'pending' && !s.isImmediateRisk && s.grade !== 'major_nc';
+          });
+          targets.forEach(function (s) { s.qcStatus = 'resolved'; });
+          state.qcProcessedThisWeek += targets.length;
+          addAudit('R3 品管人員', '批次確認非重大／抽樣覆核項目（' + targets.length + ' 筆）(REV-06)', targets.map(function (x) { return x.id; }).join(','));
+          showToast('已批次確認 ' + targets.length + ' 筆低風險／抽樣項目，釋放品管審核量能！', 'ok');
+          render();
+          return;
+        }
+
+        var spPass = btn.getAttribute('data-qc-sample-pass');
+        if (spPass) {
+          var subP = state.submissions.find(function (s) { return s.id === spPass; });
+          if (subP) {
+            subP.qcStatus = 'resolved';
+            state.qcProcessedThisWeek++;
+            state.goldenCasesCount++;
+            addAudit('R3 品管人員', '抽樣覆核通過並保留黃金測試集候選', subP.id);
+            showToast('抽樣覆核通過！黃金測試集案例數增為 ' + state.goldenCasesCount + '。', 'ok');
+          }
+          render();
+          return;
+        }
+
+        var spFail = btn.getAttribute('data-qc-sample-fail');
+        if (spFail) {
+          var subF = state.submissions.find(function (s) { return s.id === spFail; });
+          if (subF) {
+            subF.qcStatus = 'resolved';
+            subF.tampered = true;
+            var tF = state.tasks.find(function (tk) { return tk.id === subF.taskId; });
+            if (tF) { tF.light = 'red'; tF.status = 'open'; }
+            state.samplingRates.medium = Math.min(50, state.samplingRates.medium + 10);
+            state.qcProcessedThisWeek++;
+            addAudit('R3 品管人員', 'UC-03 E6 抽樣發現重大缺漏：撤回確認、燈號轉紅並提高中風險抽樣率至 ' + state.samplingRates.medium + '%', subF.id);
+            showToast('已撤回第一層確認並通知原單位補件，同時自動調高中風險抽樣率！', 'error');
+          }
+          render();
+          return;
+        }
+
+        var accPdca = btn.getAttribute('data-qc-accept-pdca');
+        if (accPdca) {
+          var subA = state.submissions.find(function (s) { return s.id === accPdca; });
+          if (subA) {
+            var oEl = document.querySelector('[data-pdca-owner="' + accPdca + '"]');
+            var dEl = document.querySelector('[data-pdca-due="' + accPdca + '"]');
+            var rcEl = document.querySelector('[data-pdca-rc="' + accPdca + '"]');
+            var caEl = document.querySelector('[data-pdca-ca="' + accPdca + '"]');
+            var owner = oEl ? oEl.value.trim() : '單位負責人';
+            var due = dEl ? dEl.value : '2026-12-30';
+            var rc = rcEl ? rcEl.value.trim() : '';
+            var ca = caEl ? caEl.value.trim() : '';
+
+            if (subA.grade === 'major_nc' && state.isoMode === 'iso_standard' && (!rc || !ca)) {
+              showToast('ISO 差異化流程規定：主要不符合開立改善行動需填寫原因分析與矯正措施（或可切至非 ISO 簡易模式）。', 'warn');
+              return;
+            }
+            subA.qcStatus = 'resolved';
+            state.qcProcessedThisWeek++;
+            var actId = 'ACT-' + (200 + state.actionItems.length + 1);
+            state.actionItems.unshift({
+              id: actId,
+              submissionId: subA.id,
+              title: subA.specName + '（' + subA.unit + '）不符合改善追蹤',
+              grade: subA.grade || 'minor_nc',
+              owner: owner || '單位主管',
+              dueDate: due || '2026-12-30',
+              verificationMode: state.isoMode === 'simplified'
+                ? '簡易模式（附新證據即結案）'
+                : (subA.grade === 'major_nc' ? '4 步 CAPA＋下期紀錄檢查通過驗證 (PDCA-04)' : '下期紀錄自動驗證 (PDCA-04)'),
+              rootCause: rc,
+              correctiveAction: ca,
+              status: 'in_progress',
+              verificationEvidenceId: null
+            });
+            addAudit('R3 品管人員', '確認不符合發現並開立改善行動 ' + actId, subA.id);
+            showToast('已開立改善行動 ' + actId + '（須附新證據才可結案）。', 'ok');
+          }
+          render();
+          return;
+        }
+
+        var rejGold = btn.getAttribute('data-qc-reject-golden');
+        if (rejGold) {
+          var subR = state.submissions.find(function (s) { return s.id === rejGold; });
+          if (subR) {
+            subR.qcStatus = 'resolved';
+            state.qcProcessedThisWeek++;
+            state.goldenCasesCount++;
+            var tR = state.tasks.find(function (tk) { return tk.id === subR.taskId; });
+            if (tR) { tR.light = 'green'; tR.status = 'confirmed'; }
+            storeArchiveCopy(subR);
+            addAudit('R3 品管人員', '駁回 AI 誤判並標記納入黃金測試集 (REV-03)', subR.id);
+            showToast('已駁回 AI 誤判並納入黃金測試集，該筆證據改判為確認生效！', 'ok');
+          }
+          render();
+          return;
+        }
+
+        var isoModeBtn = btn.getAttribute('data-iso-mode');
+        if (isoModeBtn) {
+          state.isoMode = isoModeBtn;
+          showToast('已切換為：' + (isoModeBtn === 'iso_standard' ? 'ISO 差異化流程' : '非 ISO 簡易模式'), 'info');
+          render();
+          return;
+        }
+
+        var closeNoEv = btn.getAttribute('data-close-no-ev');
+        if (closeNoEv) {
+          addAudit('系統／DB', 'CHECK 約束拒絕結案（未附 verification_evidence_id）', closeNoEv);
+          showToast('⛔ 資料庫約束攔截（PDCA-02）：未附上新證據前，改善行動不得標為 verified 結案！', 'error');
+          return;
+        }
+
+        var closeWithEv = btn.getAttribute('data-close-with-ev');
+        if (closeWithEv) {
+          var act = state.actionItems.find(function (a) { return a.id === closeWithEv; });
+          if (act) {
+            act.status = 'verified';
+            act.verificationEvidenceId = 'EV-NEW-' + act.id;
+            addAudit('R3 品管人員', '附上新證據驗證並結案改善行動 (PDCA-02)', act.id);
+            showToast('已綁定驗證證據 ' + act.verificationEvidenceId + '，改善行動閉環結案！', 'ok');
+          }
+          render();
+          return;
+        }
+
+        // Tab 4 actions
+        var dv = btn.getAttribute('data-dash-view');
+        if (dv) {
+          state.dashView = dv;
+          render();
+          return;
+        }
+
+        var signClause = btn.getAttribute('data-toggle-clause-sign');
+        if (signClause) {
+          var partsSign = signClause.split(':');
+          var fw = state.frameworks.find(function (f) { return f.id === partsSign[0]; });
+          if (fw) {
+            var cl = fw.clauses.find(function (c) { return c.code === partsSign[1]; });
+            if (cl) {
+              cl.signedByManager = !cl.signedByManager;
+              addAudit('R2/R4 主管', (cl.signedByManager ? '簽署' : '撤銷') + '條款準備度 (SIGN-06)', cl.code);
+              showToast('已更新條款「' + cl.code + '」準備度簽署狀態。', 'info');
+            }
+          }
+          render();
+          return;
+        }
+
+        if (btn.id === 'btn-export-csv') {
+          var confirmedTasks = state.tasks.filter(function (tk) { return tk.status === 'confirmed'; });
+          var rows = [['框架與條款', '證據規格', '單位', '期間', '燈號', '佐證檔名或申報', 'SHA256_副本', '原系統DeepLink']];
+          confirmedTasks.forEach(function (tk) {
+            var sub = state.submissions.find(function (s) { return s.taskId === tk.id; });
+            var mappedClauses = [];
+            state.frameworks.forEach(function (f) {
+              f.clauses.forEach(function (c) { if (c.specIds.indexOf(tk.specId) !== -1) mappedClauses.push(c.code); });
+            });
+            rows.push([
+              mappedClauses.join(' / ') || '未對應',
+              tk.specName,
+              tk.unit,
+              tk.period,
+              tk.light,
+              tk.noRecordReason ? ('無紀錄申報：' + tk.noRecordReason) : (sub ? sub.filename : '已確認紀錄'),
+              sub ? sub.contentHash : 'N/A',
+              sub && sub.deepLink ? sub.deepLink : '內建儲存'
+            ]);
+          });
+          var csv = rows.map(function (r) {
+            return r.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
+          }).join('\n');
+          state.csvPreview = csv;
+          triggerDownload('aikm_evidence_list_demo.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8');
+          addAudit('R3/R4 評鑑小組', '一鍵匯出評鑑佐證清單 CSV（' + confirmedTasks.length + ' 筆已確認佐證）', 'DASH-03');
+          showToast('已產出並下載評鑑佐證清單 CSV（僅含 ' + confirmedTasks.length + ' 筆已確認佐證，符合 TASK-11）！', 'ok');
+          render();
+          return;
+        }
+
+        if (btn.id === 'btn-close-csv') {
+          state.csvPreview = null;
+          render();
+          return;
+        }
+
+        if (btn.id === 'btn-export-json') {
+          var snapshot = JSON.stringify({
+            exportedAt: nowIso(),
+            hospital: '示範醫院（模擬資料）',
+            ai_runs: state.aiRuns,
+            archive_copies: state.archiveCopies,
+            audit_logs: state.auditLogs
+          }, null, 2);
+          triggerDownload('aikm_audit_snapshot_demo.json', snapshot, 'application/json;charset=utf-8');
+          addAudit('R3/R6 稽核人員', '匯出系統 AI 呼叫與稽核軌跡快照 JSON', 'AUD-03');
+          showToast('已匯出稽核軌跡與 AI 呼叫留痕快照 JSON！', 'ok');
+          render();
+          return;
+        }
+
+        // Tab 5 Guard Tests
+        if (btn.id === 'btn-test-copyright') {
+          state.triggerTestOutput = {
+            rule: 'ADR-0003 · enforce_requirement_text_policy()',
+            error: "ERRCODE = 'check_violation': framework text_policy='structure_only' forbids storing requirement body_text (code='ISO-9001 9.3')"
+          };
+          addAudit('資料庫觸發器', '攔截非法寫入 structure_only 框架條文原文 (ADR-0003)', 'ISO-9001 9.3');
+          showToast('🛡️ ADR-0003 資料庫防線已成功阻擋寫入 ISO 條文原文！', 'warn');
+          render();
+          return;
+        }
+
+        if (btn.id === 'btn-test-appendonly') {
+          state.triggerTestOutput = {
+            rule: 'AUD-02 · audit_log_append_only',
+            error: "ERROR: permission denied / trigger blocked UPDATE/DELETE on km.audit_log (稽核軌跡只能新增，禁止修改或刪除)"
+          };
+          addAudit('資料庫權限防線', '攔截對 audit_log 之竄改嘗試 (AUD-02)', 'audit_log');
+          showToast('🛡️ AUD-02 稽核軌跡只增不改防線已阻擋竄改！', 'warn');
+          render();
+          return;
+        }
+      });
+
+      // Change & Input Listeners
+      document.addEventListener('change', function (e) {
+        var el = e.target;
+        var riskSpecId = el.getAttribute('data-spec-risk');
+        if (riskSpecId) {
+          var sp = state.specs.find(function (s) { return s.specId === riskSpecId; });
+          if (sp) sp.riskLevel = el.value;
+          state.tasks.forEach(function (tk) { if (tk.specId === riskSpecId) tk.riskLevel = el.value; });
+          showToast('已調整 ' + riskSpecId + ' 風險等級為 ' + el.value + '（將影響頁籤③排程排序與抽樣率）。', 'info');
+          render();
+          return;
+        }
+
+        if (el.id === 'select-submit-task') {
+          state.selectedTaskId = el.value;
+          var tk = state.tasks.find(function (x) { return x.id === el.value; });
+          if (tk) {
+            state.submitUnit = tk.unit;
+            state.submitPeriod = tk.period;
+            state.lastCheckPreview = null;
+          }
+          render();
+          return;
+        }
+
+        if (el.id === 'file-upload-input' && el.files && el.files[0]) {
+          var f = el.files[0];
+          state.submitFilename = f.name;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            state.submitText = String(ev.target.result || '');
+            state.lastCheckPreview = null;
+            showToast('已讀取本機檔案「' + f.name + '」，請點擊檢查按鈕執行 AI 檢核。', 'info');
+            render();
+          };
+          reader.readAsText(f);
+          return;
+        }
+
+        var rateKey = el.getAttribute('data-rate-slider');
+        if (rateKey) {
+          state.samplingRates[rateKey] = Number(el.value);
+          render();
+          return;
+        }
+      });
+
+      document.addEventListener('input', function (e) {
+        var el = e.target;
+        if (el.id === 'textarea-submit-content') state.submitText = el.value;
+        else if (el.id === 'input-submit-filename') state.submitFilename = el.value;
+        else if (el.id === 'input-override-reason') state.overrideReasonDraft = el.value;
+        else if (el.id === 'input-norecord-reason') state.noRecordReasonDraft = el.value;
+        else if (el.hasAttribute('data-pdca-owner')) state.pdcaDraftOwner = el.value;
+        else if (el.hasAttribute('data-pdca-due')) state.pdcaDraftDue = el.value;
+        else if (el.hasAttribute('data-pdca-rc')) state.pdcaDraftRootCause = el.value;
+        else if (el.hasAttribute('data-pdca-ca')) state.pdcaDraftAction = el.value;
+      });
+
+      function commitSubmission(taskObj, res, overrideReason) {
+        var subId = 'SUB-' + (1000 + state.submissions.length + 1);
+        var sub = {
+          id: subId,
+          taskId: taskObj.id,
+          specId: taskObj.specId,
+          specName: taskObj.specName,
+          unit: taskObj.unit,
+          period: taskObj.period,
+          filename: state.submitFilename,
+          sourceChannel: res.sourceChannel,
+          deepLink: res.deepLink,
+          contentHash: res.contentHash,
+          aiPassed: res.aiPassed,
+          confidence: res.confidence,
+          reviewTier: res.reviewTier,
+          managerStatus: res.aiPassed ? 'pending' : 'signed',
+          managerSignHash: res.aiPassed ? null : sha256('OVERRIDE:' + res.contentHash),
+          qcStatus: res.aiPassed ? 'not_needed' : 'pending',
+          sampled: false,
+          grade: res.grade,
+          isImmediateRisk: res.isImmediateRisk,
+          overrideReason: overrideReason,
+          elementsResult: res.elementsResult,
+          findings: res.findings,
+          tampered: false,
+          createdAt: nowIso()
+        };
+        state.submissions.unshift(sub);
+        taskObj.status = 'submitted';
+        taskObj.light = res.isImmediateRisk ? 'red' : 'yellow';
+        if (res.reviewTier === 'qc_exception') state.expandedQcId = subId;
+        addAudit(
+          'R1 單位承辦人',
+          res.aiPassed ? '上傳過關並送第一層主管認可' : ('檢核未過送入第二層品管佇列（' + (res.isImmediateRisk ? '立即風險' : res.grade) + '）'),
+          subId + '（' + taskObj.id + '）'
+        );
+      }
+
+      function triggerDownload(filename, content, mime) {
+        try {
+          var blob = new Blob([content], { type: mime });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        } catch (err) {
+          showToast('下載受瀏覽器限制，請直接檢視下方預覽文字內容。', 'warn');
+        }
+      }
+
+      // Initial mount
+      render();
+    })();
+  </script>
+</body>
+</html>

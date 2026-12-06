@@ -17,10 +17,26 @@
 - 使用情境 UC-01 導入建置；需求規格書 v0.3
 - 使用情境 UC-02 日常繳交；政策島視覺化參考討論；需求規格書 v0.4
 - 交接文件 HANDOFF.md（交給 Antigravity）；2026-12-05 討論紀錄（ISO 概念化提案、投資簡報）
+- ADR-0020（五階段重切：Phase 0、MVP-0 瘦身、MVP-1a／1b 拆分）、ADR-0021（ISO 概念骨架與分期啟用）；修訂 ADR-0019 狀態
+- 需求規格書 v0.5（依 ADR-0020 重標 `0`/`1a`/`1b`/`P` 階段、納入 6 條 ISO 需求、整併第 6 節為單一待決清單）
+- 專案計畫 v0.3（五階段路線、Gate 1／Gate 2、Spike #2 與風險 #9）
+- UC-01／UC-02 v0.2（確認預設做法並對齊 MVP-0 簡化範圍）
+- 重新分析與階段重規劃討論紀錄（`docs/discussions/2026-12-05-replan-and-phase-restructure.md`）
+- GitHub Actions CI（`.github/workflows/ci.yml`：PostgreSQL 16 + pgvector 冒煙測試、BOOT-02 評分與 SRS 檢查）與遠端 `main` 分支
+- ADR-0022（二層人審分流與風險分層抽樣）、ADR-0023（既有 KM 共存串連架構：三層同步轉接器＋瀏覽器擴充側邊欄）
+- 使用情境 UC-03 品管審核與稽核 v0.1（`docs/01-requirements/use-cases/UC-03-qc-review-and-audit.md`）
+- 需求規格書 v0.6（`REV-04` 與 `DCT-12` 提前至 1a、新增 `REV-06` 與 `INT-01～04`）、系統架構 v0.3、專案計畫 v0.4、討論紀錄 `2026-12-05-review-tiers-external-km-uc03.md`
+- 全流程互動式可執行 Demo 存檔（`docs/00-project/communications/2026-12-05-interactive-demo.html`：涵蓋辦法抽取、Browser Extension 側邊欄、二層人審分流、PDCA 閉環、CSV 匯出與著作權防線測試）
+- ADR-0024（產品聚焦轉向：單一疾病認證腎臟病 CKD Graph 稽核與 Word 自評表引擎）；將 ADR-0020／0022／0023 標記為暫緩（長期願景）
+- 需求規格書 v2（`docs/01-requirements/requirements-v2-disease-cert.md`，`AIKM-REQ-002`：28 條精簡需求 `M1=25`、`M2=3`）、系統架構 v2（`architecture-v2-disease-cert.md`）、資料模型設計 v2（`data-model-v2-disease-cert.md`）
+- 慢性腎臟病（CKD）認證領域套件骨架（`domain_packs/healthcare/ckd-cert/README.md` 與 `framework.example.yaml`，遵守 `text_policy=summary`）
+- 專案計畫 v0.5（6 週 3-Sprint MVP 路線）與架構轉向討論紀錄（`docs/discussions/2026-12-05-pivot-disease-cert-graph-engine.md`）
 
 ### 變更
 - 文件依 ISO/IEC 29110 生命週期重整至 `docs/00-project` ～ `docs/09-quality`
 - `docker-compose.yml` 移至 `deploy/docker-compose.dev.yml`；`scripts/` 改名為 `tools/`
+- 需求追溯矩陣與資料夾結構文件（v0.3）同步更新；CI（`.github/workflows/ci.yml`）擴充驗證 v2 SRS 與 CKD 領域套件
+- 原全院性需求規格（`AIKM-REQ-001`）、架構（`AIKM-ARC-001`）與資料模型修訂清單（`AIKM-DES-001`）保留並標示為暫緩長期願景
 
 ### 備註
-- 資料模型仍為 v0.1 草稿，v0.2 的修訂項目列於 `docs/03-design/data-model.md`
+- `db/migrations/0001_knowledge_core.sql` 維持不變；Sprint 1 將新增 `db/migrations/0002_disease_cert_v2.sql` 復用既有核心表並補上疾病認證專案與 Word 自評表支援

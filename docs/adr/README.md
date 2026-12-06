@@ -24,4 +24,9 @@
 | [ADR-0016](0016-readiness-and-signoff.md) | 準備度由系統客觀計算；簽核是主管認可，與燈號分開 | 已採納 |
 | [ADR-0017](0017-legacy-backlog-strategy.md) | D/C 存量策略：以某日為界 | 已採納 |
 | [ADR-0018](0018-vector-1024.md) | 向量維度暫定 1024，存放於 pgvector | 暫定 |
-| [ADR-0019](0019-mvp0-scope.md) | MVP-0 範圍：約 2 人月 | 已採納 |
+| [ADR-0019](0019-mvp0-scope.md) | MVP-0 範圍：約 2 人月 | 已修訂（見 ADR-0020） |
+| [ADR-0020](0020-phased-delivery-mvp-restructure.md) | 交付階段重切：前置雙驗證、MVP-0 瘦身、試點拆分為 1a／1b | 已暫緩（見 ADR-0024） |
+| [ADR-0021](0021-iso-skeleton-phased-adoption.md) | 以 ISO 概念為品質治理骨架，結構預留、流程分期啟用 | 已採納 |
+| [ADR-0022](0022-two-tier-review-and-sampling.md) | 二層人審分流與風險分層抽樣（因應精簡品管人力） | 已暫緩（見 ADR-0024） |
+| [ADR-0023](0023-external-km-coexistence-and-extension.md) | 既有 KM 共存串連架構：三層同步轉接器與瀏覽器擴充側邊欄 | 已暫緩（見 ADR-0024） |
+| [ADR-0024](0024-pivot-single-disease-cert-graph-engine.md) | 產品聚焦轉向：單一疾病認證（腎臟病）Graph 稽核與 Word 自評表引擎 | 已採納 |

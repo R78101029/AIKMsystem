@@ -5,6 +5,7 @@
 | 日期 | 對象 | 檔案 | 線上版本 | 依據 | 說明 |
 |---|---|---|---|---|---|
 | 2026-11-03 | 文管中心、資訊室 | [2026-11-03-system-overview-dc-it.html](2026-11-03-system-overview-dc-it.html) | Artifact 版本 1（私人連結，由專案負責人分享） | 需求規格書 v0.1、ADR-0001～0019 | 系統示意：舊 KM 問題對照、證據規格概念、四種角色的操作畫面、ISO 文件管制對照、整合點與資安原則、待議問題。全部為模擬資料 |
+| 2026-12-05 | 專案負責人、院內試點單位、投資展示 | [2026-12-05-interactive-demo.html](2026-12-05-interactive-demo.html) | Antigravity HTML Artifact（`aikm_interactive_demo.html`） | 需求規格書 v0.6、ADR-0001～0023、UC-01～03 | 全流程互動式可執行 Demo（單檔離線可執行）：辦法 AI 抽取規格與出處跳轉、承辦上傳與既有 KM Browser Extension 側邊欄、二層人審分流（單位主管認可／2 位品管例外與風險抽樣）、PDCA 閉環、三視角燈號準備度一鍵匯出 CSV 與資料庫著作權防線測試。全部為模擬資料 |
 
 ## 規則
 
