@@ -4,6 +4,8 @@ __pycache__/
 .venv/
 node_modules/
 .DS_Store
+*.egg-info/
+.pytest_cache/
 # 真實院內資料不得進版控
 data/
 private/

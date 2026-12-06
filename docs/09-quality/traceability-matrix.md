@@ -2,24 +2,24 @@
 
 | 項目 | 內容 |
 |---|---|
-| 版次 | 0.2 |
-| 日期 | 2026-12-05 |
-| 狀態 | 草稿。依 [ADR-0024](../adr/0024-pivot-single-disease-cert-graph-engine.md) 改以 v2（`AIKM-REQ-002`）為現行追溯主表 |
+| 版次 | 0.4 |
+| 日期 | 2026-12-06 |
+| 狀態 | 基準（對應 `AIKM-REQ-002` v1.0，Sprint 1 實作已進場）。依 [ADR-0024](../adr/0024-pivot-single-disease-cert-graph-engine.md) 以 v2 為現行追溯主表 |
 
 每條需求都要追溯到：決策（ADR）→ 設計 → 程式 → 測試。之後各欄由開發過程補上，必要時改以腳本產生。
 
-## v2 現行活躍：單一疾病認證（CKD）M1（`AIKM-REQ-002`）
+## v2 現行活躍：單一疾病認證（CKD）M1（`AIKM-REQ-002` v1.0，共 28 條）
 
 | 需求 | ADR | 設計 | 程式 | 測試 |
 |---|---|---|---|---|
-| CERT-01、04 | 0002、0024 | data-model-v2 §2 | db/0001＋0002（待實作） | |
-| CERT-02 | 0003、0024 | data-model-v2 §2 | db/0001 | smoke #1 |
-| ING-01、02、04 | 0004、0024 | arch-v2 §2、data-model-v2 §1 | | |
-| GRP-01～05 | 0001、0006、0024 | arch-v2 §2～3、data-model-v2 §2 | db/0001 `v_graph_edge` | smoke #3 |
-| GAUD-01～03 | 0006、0024 | arch-v2 §3、data-model-v2 §1 | db/0001 | |
-| SA-01～05 | 0006、0024 | arch-v2 §2～3、data-model-v2 §2 | | |
-| AISV-01～03 | 0005、0006、0024 | arch-v2 §3、data-model-v2 §1 | db/0001 | |
-| NFRV-01～03 | 0003、0007、0024 | data-model-v2 §3 | | |
+| CERT-01、04 | 0002、0024 | data-model-v2 §2、UC-V2-01 Stage 0 | db/0001＋0002；`src/core/{domain_pack_loader,auth,service,repository}.py`；`src/api/app.py` | smoke #8；`tests/test_{domain_pack_loader,api_sprint1,postgres_integration}.py` |
+| CERT-02 | 0003、0024 | data-model-v2 §2 | db/0001＋0002；`src/core/domain_pack_loader.py` | smoke #1、#6；`tests/test_{domain_pack_loader,postgres_integration}.py` |
+| ING-01、02、04、05 | 0004、0024 | arch-v2 §2、data-model-v2 §1～2、UC-V2-01 Stage 1 | db/0002；`src/adapters/{parsers,ocr_adapter,local_storage}.py`；`src/core/{pii_masker,version_detector,service}.py`；`src/api/app.py` | `tests/test_{parsers,pii_masker,version_detector,api_sprint1,postgres_integration}.py` |
+| GRP-01～05 | 0001、0006、0024 | arch-v2 §2～3、data-model-v2 §2、UC-V2-01 Stage 2 | db/0001＋0002 `v_graph_edge`（Sprint 2 接續 `src/` 建圖） | smoke #3、#10 |
+| GAUD-01～04 | 0006、0024 | arch-v2 §2～3、data-model-v2 §1～2、UC-V2-01 Stage 3/5 | db/0001＋0002 `surveyor_qa_item`（Sprint 3 實作） | |
+| SA-01～06 | 0006、0024 | arch-v2 §2～3、data-model-v2 §2～3、UC-V2-01 Stage 4/5 | db/0002；`src/adapters/parsers.py`（預設 `.docx` 範本）；`EV-xxx` 主編號（Sprint 3 擴充） | smoke #9、#10；`tests/test_parsers.py` |
+| AISV-01～03 | 0005、0006、0024 | arch-v2 §3、data-model-v2 §1 | db/0001＋0002；`src/ai/interfaces.py`（Sprint 2 接續） | |
+| NFRV-01～03 | 0003、0007、0024 | data-model-v2 §3 | db/0002 `audit_log_immutable`；`pyproject.toml`；`.github/workflows/ci.yml` | smoke #7；`tests/test_postgres_integration.py` |
 
 ---
 
