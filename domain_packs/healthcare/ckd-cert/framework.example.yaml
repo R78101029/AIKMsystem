@@ -1,125 +1,449 @@
-# 示範用慢性腎臟病（CKD）照護品質認證框架骨架
+# 示範用慢性腎臟病（CKD）照護品質認證框架骨架（3 章 10 節 39 條）
 # 嚴守 ADR-0003：text_policy = summary，嚴禁包含官方評鑑條文原文（禁止 body_text 欄位）。
-# 所有 criteria_guide 與 typical_evidence 皆為自撰示範指引，供 Sprint 1 seed 與 LLM 反推定位使用。
+# 所有標題、criteria_guide、typical_evidence 與 cross_check_hints 皆為自撰示範指引。
 
 framework:
   code: DEMO-CKD-CERT
-  name: 慢性腎臟病照護品質認證（示範結構）
+  name: 慢性腎臟病照護品質認證（示範 39 條骨架）
   publisher: 示範醫療領域套件（非官方原文）
   kind: disease_certification
   text_policy: summary
-  version_label: "2026-demo"
-  source_note: "自撰示範結構與評核指引，僅供系統開發、黃金測試集與功能驗證使用"
+  version_label: "2026-demo-39"
+  source_note: "自撰 3 章 10 節 39 條示範結構與評核指引，僅供系統開發、黃金測試集與功能驗證使用"
 
 chapters:
   - code: "1"
-    title: "跨專業照護團隊組織與運作"
-    standards:
+    title: "團隊運作與管理"
+    sections:
       - code: "1.1"
-        title: "組織架構與跨專業團隊權責分工"
-        is_mandatory: true
-        criteria_guide: "檢視是否成立專責 CKD 照護團隊，包含腎臟科醫師、CKD 個管師、營養師、藥師等跨職類成員名冊與明確執掌，並由高層核定。"
-        expected_pdca: ["P", "D"]
-        typical_evidence:
-          - "CKD 跨專業照護團隊設置辦法或組織章程（P）"
-          - "最新團隊成員名單、職掌表與資格證照清冊（D）"
+        title: "團隊發展"
+        standards:
+          - code: "1.1.1"
+            title: "跨專業團隊組織架構"
+            is_mandatory: true
+            criteria_guide: "檢視是否成立跨專業 CKD 照護團隊，明確定義組織架構圖、參與科別、成員角色分工及與院內相關委員會之從屬關係。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "照護團隊組織章程與架構圖（P）"
+              - "最新跨職類成員名冊（D）"
+            cross_check_hints: ["團隊人力與科別需與 1.2.1 名冊一致"]
+          - code: "1.1.2"
+            title: "團隊領導與核心運作"
+            is_mandatory: true
+            criteria_guide: "檢視團隊負責人領導運作實績，包含核心會議召開頻率、團隊願景共識、內外部溝通協調與品質推動成果。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "定期團隊會議紀錄與簽到（D）"
+              - "團隊策略地圖或平衡計分卡追蹤表（C）"
+            cross_check_hints: ["會議召開次數需對齊統計截止點；獲獎或疫苗等數據需與 3.3.3 一致"]
+          - code: "1.1.3"
+            title: "團隊中長期發展計畫"
+            is_mandatory: true
+            criteria_guide: "檢視是否訂定團隊短中長期發展計畫與品質提升策略，具備計畫修訂版次紀錄，且與本院實際提供的臨床服務邊界一致。"
+            expected_pdca: ["P", "C", "A"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "疾病照護品質計畫書（含修訂紀錄表）（P）"
+              - "年度目標達成檢討報告（C/A）"
+            cross_check_hints: ["計畫書版次與修訂日需對齊引用；不可宣稱本院未提供之醫療服務（如移植手術）"]
+          - code: "1.1.4"
+            title: "年度工作計畫與目標追蹤"
+            is_mandatory: false
+            criteria_guide: "檢視是否依團隊策略訂定年度具體工作計畫、量化目標與負責人，並追蹤各季或年度目標達成狀況與未達標檢討。"
+            expected_pdca: ["P", "C", "A"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "年度工作計畫與 KPI 目標表（P）"
+              - "年度工作目標追蹤檢討紀錄（C/A）"
+            cross_check_hints: ["年度收案數、離職率、論文數與 2.1.1、3.1.1 數據口徑需一致"]
+
       - code: "1.2"
-        title: "定期跨團隊會議與溝通追蹤機制"
-        is_mandatory: true
-        criteria_guide: "檢視是否依規定頻率召開跨專業團隊會議，紀錄應涵蓋日期、跨職類出席簽到、前次決議追蹤、收案與指標討論及核定紀錄。"
-        expected_pdca: ["P", "D", "C"]
-        typical_evidence:
-          - "團隊會議召開規範（P）"
-          - "各季跨團隊會議紀錄與簽到表（D）"
+        title: "人員管理"
+        standards:
+          - code: "1.2.1"
+            title: "團隊人員資格與人力配置"
+            is_mandatory: true
+            criteria_guide: "檢視各職類人員（醫師、透析／個管護理師、營養師、藥師等）之專業執照、認證資格與配置人力數是否符合照護需求。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "各職類資格門檻規範（P）"
+              - "人員執照、急救證照及專科資格清冊（D）"
+            cross_check_hints: ["各職類人數需與 1.1.1 架構及 3.3.3 人力資源分析完全一致"]
+          - code: "1.2.2"
+            title: "人員教育訓練計畫與執行"
+            is_mandatory: true
+            criteria_guide: "檢視是否訂定分職類（新進與在職）腎臟照護教育訓練計畫，包含必修時數要求與實際完訓簽到／數位學習紀錄。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "年度在職教育訓練計畫書（P）"
+              - "課程簽到表、時數統計與完成率清冊（D/C）"
+            cross_check_hints: ["規定在職教育時數門檻需與 1.3.1 等其他條文一致"]
+          - code: "1.2.3"
+            title: "人員職責與工作說明書"
+            is_mandatory: false
+            criteria_guide: "檢視各職類成員是否備有書面工作說明書與職責分工規範，載明制訂與定期審視日期、人員簽署及查閱路徑。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "各職類工作說明書與權責矩陣（P）"
+              - "人員閱讀或簽署紀錄（D）"
+            cross_check_hints: ["應避免與 1.2.4 技術評核內容重複複製"]
+          - code: "1.2.4"
+            title: "人員技術評核機制"
+            is_mandatory: true
+            criteria_guide: "檢視針對高專科性操作（如透析上機、腹膜透析換液、衛教操作、重症透析等）之定期技術評核項目、頻率、通過標準與實作評核紀錄。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "icu"]
+            typical_evidence:
+              - "技術評核規範與評核表單（P）"
+              - "各年度實作評核成績與未通過輔導紀錄（D/C）"
+            cross_check_hints: ["設備或技術評核頻率（如 CRRT 年評／半年評）需與 2.2.9 一致"]
+          - code: "1.2.5"
+            title: "醫師診療授權與進階職權機制"
+            is_mandatory: true
+            criteria_guide: "檢視主治醫師執行核心腎臟診療與特殊處置（如置管、切片、腎臟替代療法、移植評估）之院級授權辦法與定期複審紀錄。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward", "icu"]
+            typical_evidence:
+              - "醫師診療授權與進階職權作業辦法（P）"
+              - "團隊醫師授權核定名單（D）"
+            cross_check_hints: ["進階職權清單不可列入本院實際未執行之術式"]
+
       - code: "1.3"
-        title: "團隊人員專業訓練與持續教育"
-        is_mandatory: false
-        criteria_guide: "檢視照護團隊成員之 CKD 相關在職教育訓練計畫、受訓時數統計與課後評估紀錄。"
-        expected_pdca: ["P", "D"]
-        typical_evidence:
-          - "年度教育訓練計畫（P）"
-          - "人員教育訓練時數清冊與簽到／測驗紀錄（D）"
+        title: "病人安全"
+        standards:
+          - code: "1.3.1"
+            title: "病人安全計畫與目標落實"
+            is_mandatory: true
+            criteria_guide: "檢視團隊如何對齊年度病人安全目標（如病人辨識、給藥安全、管路安全、感染管制、預防跌倒），訂定具體防護 SOP 與跨單位落實紀錄。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward", "icu"]
+            typical_evidence:
+              - "病人安全作業規範與院級病安 SOP 清單（P）"
+              - "病安稽核紀錄與宣導執行佐證（D/C）"
+            cross_check_hints: ["給藥核對原則（如三讀五對）與教育時數需與 2.2.12、1.2.2 一致"]
+
+      - code: "1.4"
+        title: "風險管理"
+        standards:
+          - code: "1.4.1"
+            title: "團隊風險管理計畫與危害脆弱度分析"
+            is_mandatory: true
+            criteria_guide: "檢視團隊是否針對門診、血液透析、腹膜透析及病房等各照護場域分別執行危害脆弱度分析（HVA）與風險評估，並提出高風險項目因應措施。"
+            expected_pdca: ["P", "D", "C", "A"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "各照護場域獨立之 HVA 風險評估表（P/C）"
+              - "風險因應改善方案與審議紀錄（D/A）"
+            cross_check_hints: ["需確認各場域（含 HD、PD、病房）皆有獨立 HVA，不可僅單一單位套版"]
+          - code: "1.4.2"
+            title: "緊急災害應變計畫、演練與後送機制"
+            is_mandatory: true
+            criteria_guide: "檢視針對火災、停水（含透析用水）、停電、資訊系統中斷與地震等情境之緊急應變 SOP、病人優先疏散與斷電／回血權責、實際演練及檢討修訂。"
+            expected_pdca: ["P", "D", "C", "A"]
+            care_settings: ["hd", "pd", "ward"]
+            typical_evidence:
+              - "緊急災害應變與停水停電／火災疏散 SOP（P）"
+              - "演練計畫、簽到、現場照片、檢討缺失與修訂對照（D/C/A）"
+            cross_check_hints: ["應變 SOP 需具近期實質修訂；自評引用之演練日期與缺失需與原始報告一致"]
 
   - code: "2"
-    title: "臨床照護路徑與分期個案管理"
-    standards:
+    title: "專業的臨床照護"
+    sections:
       - code: "2.1"
-        title: "早期篩檢、轉介與收案標準作業流程"
-        is_mandatory: true
-        criteria_guide: "檢視是否訂定明確的 CKD 篩檢（eGFR / UACR）及院內外轉介收案標準作業規範，並有實際收案名冊與及時收案紀錄佐證。"
-        expected_pdca: ["P", "D"]
-        typical_evidence:
-          - "CKD 篩檢、轉介與收案標準作業程序 SOP（P）"
-          - "收案登記清冊與跨科轉介追蹤紀錄（D）"
+        title: "病人規範"
+        standards:
+          - code: "2.1.1"
+            title: "病人收案、排除、中斷與結案條件"
+            is_mandatory: true
+            criteria_guide: "檢視是否涵蓋所有照護族群（Early CKD、Pre-ESRD、AKD、血液透析、腹膜透析）之明確收案、排除、轉銜與結案標準，並附實際收案統計。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "各類腎臟病族群收案與結案標準規範（P）"
+              - "收案人數統計與個案管理清冊（D）"
+            cross_check_hints: ["全院病人母數與各計畫收案分母之邏輯關係需與 2.2.6、3.3.2、3.3.3 一致"]
+          - code: "2.1.2"
+            title: "高危險群病人定義與辨識"
+            is_mandatory: true
+            criteria_guide: "檢視是否明訂高危險群病人之操作型判定標準、辨識時機、辨識負責角色、系統或實體標記位置及加強監測方案。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward", "icu"]
+            typical_evidence:
+              - "高危險群病人定義與分流處置規範（P）"
+              - "系統警示標記畫面與篩檢追蹤統計（D）"
+            cross_check_hints: ["感染篩檢頻率（如 B/C 肝檢驗月份）與 2.2.8、2.2.9 表格需一致"]
+          - code: "2.1.3"
+            title: "病人權利與知情同意"
+            is_mandatory: true
+            criteria_guide: "檢視病人隱私保護、醫療資訊知情與拒絕治療權益之作業規範，以及侵入性處置／透析知情同意書簽署與稽核紀錄。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "病人權利告知與知情同意作業規範（P）"
+              - "同意書簽署樣張與病歷抽審紀錄（D）"
+            cross_check_hints: ["引用之審查或宣導日期需確認有對應紀錄"]
+
       - code: "2.2"
-        title: "依分期訂定臨床照護路徑與定期追蹤"
-        is_mandatory: true
-        criteria_guide: "檢視是否依據 CKD 期別（含初期與晚期 Pre-ESRD）建置臨床照護路徑與定期檢驗／回診追蹤頻率規範，並能從病歷或個案追蹤表看出依循執行。"
-        expected_pdca: ["P", "D"]
-        typical_evidence:
-          - "CKD 各分期臨床照護路徑與追蹤作業指引（P）"
-          - "個案分期追蹤紀錄表與異常檢驗追蹤明細（D）"
+        title: "照護作業流程"
+        standards:
+          - code: "2.2.1"
+            title: "個別化醫療照護計畫與臨床路徑"
+            is_mandatory: true
+            criteria_guide: "檢視是否依據實證指引訂定分期與跨場域之照護計畫及照護地圖（Care Map），明確規範診療與轉銜（含外院移植轉介）路徑。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "腎臟病照護指引與 Care Map 路徑圖（P）"
+              - "個案個別化照護計畫紀錄（D）"
+            cross_check_hints: ["是否提供特定服務（如移植）與分期介入對象需與 1.1.3、1.2.5 一致"]
+          - code: "2.2.2"
+            title: "跨專業團隊溝通機制"
+            is_mandatory: true
+            criteria_guide: "檢視團隊成員間（醫師、護理、營養、藥師、社工等）日常臨床溝通管道、跨科會診時效及定期病例討論紀錄。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward", "icu"]
+            typical_evidence:
+              - "跨團隊溝通與會診作業規範（P）"
+              - "跨職類病例討論與交班紀錄（D）"
+            cross_check_hints: ["溝通紀錄應呈現跨職類參與簽認與追蹤結論"]
+          - code: "2.2.3"
+            title: "共病整合照護機制"
+            is_mandatory: true
+            criteria_guide: "檢視針對高共病族群（糖尿病、心血管疾病、急性心肌梗塞心腎共護、感染症等）之跨科共同照護流程與成效追蹤。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "共病整合照護流程或照會規範（P）"
+              - "共病個案轉介與照護追蹤統計（D/C）"
+            cross_check_hints: ["共病收案個案數及截止點需與 3.3.2 一致"]
+          - code: "2.2.4"
+            title: "團隊運作標準作業模式"
+            is_mandatory: true
+            criteria_guide: "檢視從篩檢收案、分期追蹤、定期評估到轉銜結案之整體標準運作模式與各職類時序分工（Care Map 分工矩陣）。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "團隊標準作業模式流程圖與分工矩陣（P）"
+              - "團隊運作追蹤執行紀錄（D）"
+            cross_check_hints: ["全院床位／團隊人力敘述與職類名稱用詞應與全卷統一"]
+          - code: "2.2.5"
+            title: "病人及家屬參與照護決策（SDM）"
+            is_mandatory: true
+            criteria_guide: "檢視末期腎臟病治療模式醫病共享決策（SDM）與安寧緩和照會機制，明確規範啟動門檻（如 eGFR／Cr 一致口徑）、決策輔助工具與病人決定追蹤。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "SDM 與安寧緩和照護作業流程及輔助工具（P）"
+              - "去識別化 SDM 決策紀錄與各模式選擇率統計（D/C）"
+            cross_check_hints: ["SDM 選擇人數加總必等於收案數；啟動門檻於各 SOP 口徑需一致"]
+          - code: "2.2.6"
+            title: "個別化衛教資料與指導執行"
+            is_mandatory: true
+            criteria_guide: "檢視是否依分期與疾病需求提供一致性之多職類衛教指導、多語或友善教材（含實體張貼與線上查詢）及衛教成效評值紀錄。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "分期衛教規範、定稿海報與多國語言教材（P）"
+              - "衛教指導執行與認知評值統計（D/C）"
+            cross_check_hints: ["各計畫衛教人數不可大於收案總人數，且需與 2.1.1 一致"]
+          - code: "2.2.7"
+            title: "病人出院準備與轉銜照護"
+            is_mandatory: true
+            criteria_guide: "檢視住院腎臟病病人之出院準備篩檢時效（如初篩與複篩）、出院後電話訪視與長照／居家／門診轉銜機制。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["ward", "outpatient", "hd", "pd"]
+            typical_evidence:
+              - "院級與科內出院準備服務作業規範（P）"
+              - "出院篩檢及電訪追蹤完成率紀錄（D/C）"
+            cross_check_hints: ["引用之院級出備 SOP 需檢查是否已納入專案佐證清冊"]
+          - code: "2.2.8"
+            title: "高危險群病人照護標準作業規範"
+            is_mandatory: true
+            criteria_guide: "檢視針對高危險群病人（如感染分區隔離透析、血行動力不穩、衰弱或多重用藥）之具體臨床照護、監測與分流處置規範。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "高危險群照護與分區隔離標準作業程序（P）"
+              - "分區透析或加強監測執行紀錄（D）"
+            cross_check_hints: ["定期感染檢測月份與分區規則需與 2.1.2 一致"]
+          - code: "2.2.9"
+            title: "高風險醫療照護行為作業規範"
+            is_mandatory: true
+            criteria_guide: "檢視針對高風險治療行為（如 CRRT 連續性腎臟替代治療、血液透析急重症處理、雙重血漿過濾等）之操作規範、設備管理與處置監測。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["hd", "pd", "icu"]
+            typical_evidence:
+              - "高風險透析與重症替代療法 SOP（P）"
+              - "設備清點與操作監測紀錄（D）"
+            cross_check_hints: ["設備台數與技術評核週期需與 1.2.4 及簡報一致"]
+          - code: "2.2.10"
+            title: "手術或侵入性處置前中後照護規範"
+            is_mandatory: true
+            criteria_guide: "檢視針對腎臟切片、血管通路手術、導管植管等侵入性處置之抗凝劑調整、處置前 Time-out 核對、專屬檢體運送及術後併發症監測流程。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "處置前中後照護、Time-out 與檢體運送 SOP（P）"
+              - "Time-out 查檢表單與現場照片／執行紀錄（D）"
+            cross_check_hints: ["需涵蓋本科室實際執行處置（如腎切片與檢體運送）而不僅限手術室"]
+          - code: "2.2.11"
+            title: "檢查檢驗前中後照護與危急值通報"
+            is_mandatory: true
+            criteria_guide: "檢視顯影劑腎病變預防、定期生化檢驗追蹤排程及檢驗危急值通報回覆時效監測機制。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "顯影劑防護與危急值通報處理 SOP（P）"
+              - "危急值回覆率統計與異常追蹤紀錄（D/C）"
+            cross_check_hints: ["危急值回覆率口徑與分母時間點需與 3.3.4 完全一致；指標數字需與 3.3.2 對齊"]
+          - code: "2.2.12"
+            title: "用藥安全與腎功能調整管理"
+            is_mandatory: true
+            criteria_guide: "檢視高警訊藥品核對、腎功能不全劑量調整警示、腎毒性藥物（如 NSAIDs）攔截與藥師跨團隊用藥整合紀錄。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "腎臟病用藥安全與劑量調整規範（P）"
+              - "藥師用藥建議與系統警示攔截統計（D/C）"
+            cross_check_hints: ["院級藥劑 SOP 引用數量龐大，需檢查跨單位索取清單是否補齊"]
+
       - code: "2.3"
-        title: "用藥安全整合與腎毒性風險評估"
-        is_mandatory: true
-        criteria_guide: "檢視是否訂有用藥劑量調整及腎毒性藥物（如 NSAIDs、顯影劑）預警防護規範，並由藥師／醫師進行用藥整合與評估紀錄。"
-        expected_pdca: ["P", "D", "C"]
-        typical_evidence:
-          - "腎功能不全用藥調整與顯影劑腎病變預防作業規範（P）"
-          - "藥師用藥整合紀錄與警示攔截統計表（D/C）"
-      - code: "2.4"
-        title: "整合共病照護與腎臟替代療法準備"
-        is_mandatory: false
-        criteria_guide: "檢視糖尿病／高血壓等共病管理指引，以及第 4–5 期病人醫病共享決策（SDM）與透析通路及時準備紀錄。"
-        expected_pdca: ["P", "D", "C"]
-        typical_evidence:
-          - "共病照護與晚期 CKD 醫病共享決策（SDM）作業規範（P）"
-          - "SDM 執行紀錄、血管通路或腹膜透析植管及時率報表（D/C）"
+        title: "臨床紀錄品質"
+        standards:
+          - code: "2.3.1"
+            title: "病人治療與後續追蹤病歷紀錄完整性"
+            is_mandatory: true
+            criteria_guide: "檢視門診、住院及透析病歷之醫師診察、護理紀錄與個案追蹤紀錄書寫規範及定期病歷審查品質指標。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "病歷書寫與追蹤紀錄規範（P）"
+              - "病歷書寫品質抽審統計（D/C）"
+            cross_check_hints: ["引用之院級病歷室 SOP 需納入佐證清冊"]
+          - code: "2.3.2"
+            title: "病歷標準化代號、縮寫與定義管理"
+            is_mandatory: false
+            criteria_guide: "檢視院內與腎臟科常用臨床代號及縮寫清單（含禁用縮寫）之核定維護機制，以及人員宣導與病歷稽核執行狀況。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "核准與禁用縮寫清單（P）"
+              - "縮寫遵循稽核紀錄（D）"
+            cross_check_hints: ["需確認縮寫清單為現行有效核定版本"]
 
   - code: "3"
-    title: "以病人為中心之衛教與自我照護賦能"
-    standards:
+    title: "品質提升及成果"
+    sections:
       - code: "3.1"
-        title: "個別化護理與營養衛教流程及教材"
-        is_mandatory: true
-        criteria_guide: "檢視是否依分期提供系統化護理指導與低蛋白／限磷鉀營養衛教，具備定期審視版次之衛教單張或教材，並有衛教執行及成效評值紀錄。"
-        expected_pdca: ["P", "D"]
-        typical_evidence:
-          - "CKD 護理與營養衛教作業流程及多語／圖文衛教單張（P）"
-          - "衛教指導紀錄與認知前後測成效統計（D）"
-      - code: "3.2"
-        title: "個案追蹤關懷、失聯追回與滿意度評估"
-        is_mandatory: false
-        criteria_guide: "檢視未依約回診病人之追蹤關懷機制、失聯追回率，以及病人／家屬對照護服務之滿意度調查與檢討改善。"
-        expected_pdca: ["P", "D", "C", "A"]
-        typical_evidence:
-          - "未按期回診個案追蹤規範（P）"
-          - "電話訪視／失聯追蹤紀錄與年度病人滿意度調查分析報告（D/C）"
+        title: "品質監測"
+        standards:
+          - code: "3.1.1"
+            title: "品質監測指標建立與定義"
+            is_mandatory: true
+            criteria_guide: "檢視團隊所選訂之結構、過程、結果面品質指標清單（含核心認證指標與團隊自訂指標），具明確分子分母公式、閾值設定與資料來源。"
+            expected_pdca: ["P"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "品質指標定義一覽表與閾值清冊（P）"
+            cross_check_hints: ["指標總數與過程／結果面分類計數需前後自洽，並對齊 1.1.3"]
+          - code: "3.1.2"
+            title: "品質指標定期監測與異常檢討機制"
+            is_mandatory: true
+            criteria_guide: "檢視指標資料收集頻率、系統驗證、定期於團隊及院級品管會議提報審查之機制，以及未達閾值時啟動檢討之流程。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "品質監測提報與異常分析作業規範（P）"
+              - "品質指標審查會議紀錄（D/C）"
+            cross_check_hints: ["提報會議紀錄日期需與會議資料夾吻合"]
+          - code: "3.1.3"
+            title: "臨床照護稽核機制與改善追蹤"
+            is_mandatory: true
+            criteria_guide: "檢視年度臨床稽核計畫（依據照護指引設計查檢項目）、稽核通過率統計，以及稽核未通過項目之回饋改善與複評成效。"
+            expected_pdca: ["P", "D", "C", "A"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "年度臨床稽核計畫與查檢表單（P）"
+              - "年度稽核統計報告與改善追蹤紀錄（D/C/A）"
+            cross_check_hints: ["年度稽核計畫之對象與年份需涵蓋評鑑查證區間"]
+          - code: "3.1.4"
+            title: "病人就醫經驗與滿意度調查"
+            is_mandatory: true
+            criteria_guide: "檢視門診、透析室及病房定期病人滿意度與就醫經驗調查方式、歷年分數趨勢，以及低於目標項目之具體改善行動。"
+            expected_pdca: ["P", "D", "C", "A"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "就醫經驗調查統計報告（C）"
+              - "滿意度異常項目檢討與改善措施（A）"
+            cross_check_hints: ["未達標項目不可於敘述中宣稱全部達標"]
 
-  - code: "4"
-    title: "品質指標監測與持續改善（PDCA）"
-    standards:
-      - code: "4.1"
-        title: "核心臨床與照護品質指標定義與定期監測"
-        is_mandatory: true
-        criteria_guide: "檢視是否明確定義各項核心品質指標（如收案率、完整追蹤率、血壓／糖化血色素達標率、eGFR 下降延緩、SDM 完成率、緊急透析比率），具備分子分母定義、閾值與逐季／逐月趨勢統計。"
-        expected_pdca: ["P", "C"]
-        typical_evidence:
-          - "CKD 品質指標定義書與閾值設定一覽表（P）"
-          - "季／年度品質指標監測簡報或 Excel 統計報表（C）"
-      - code: "4.2"
-        title: "指標異常檢討與品質改善專案執行（PDCA 閉環）"
-        is_mandatory: true
-        criteria_guide: "檢視當品質指標低於閾值或呈現負向趨勢時，是否進行根因檢討並啟動品質改善方案（QIP / RCA），且具備改善前後指標對比與效果維持證據。"
-        expected_pdca: ["C", "A"]
-        typical_evidence:
-          - "品質改善專案報告（QIP）或品管圈成果簡報（A）"
-          - "跨團隊會議針對指標異常之檢討決議與後續追蹤數據（C/A）"
-      - code: "4.3"
-        title: "跨年度成果比較與標準化回饋修正"
-        is_mandatory: false
-        criteria_guide: "檢視改善方案成功後是否回饋修正原有臨床路徑或作業規範（標準化），並呈現跨年度（如近 2–3 年）照護成效趨勢。"
-        expected_pdca: ["P", "C", "A"]
-        typical_evidence:
-          - "依改善成果修訂新版 SOP 之對照紀錄（P/A）"
-          - "近年度 CKD 照護品質綜合成果報告（C）"
+      - code: "3.2"
+        title: "異常事件通報"
+        standards:
+          - code: "3.2.1"
+            title: "警訊事件與異常事件通報及根本原因分析"
+            is_mandatory: true
+            criteria_guide: "檢視院內異常與警訊事件通報流程、不懲罰文化宣導、案件分類統計，以及重大異常之根本原因分析（RCA）與標準化改善。"
+            expected_pdca: ["P", "D", "C", "A"]
+            care_settings: ["outpatient", "hd", "pd", "ward", "icu"]
+            typical_evidence:
+              - "異常事件通報與 RCA 作業辦法（P）"
+              - "年度異常通報統計分析與改善案例（C/A）"
+            cross_check_hints: ["統計區間需對齊專案 Data Cutoff；引用之院級通報 SOP 需納入索取追蹤"]
+
+      - code: "3.3"
+        title: "品質成效"
+        standards:
+          - code: "3.3.1"
+            title: "疾病照護品質提升專案（PDCA / QCC）"
+            is_mandatory: true
+            criteria_guide: "檢視針對未達標指標或臨床痛點推動之品質改善專案（QIP／品管圈），呈現問題分析、對策實施、改善前後數據對比與標準化結果。"
+            expected_pdca: ["C", "A"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "品管圈或品質改善專案成果報告（A）"
+              - "改善前後指標對照與維持期數據（C）"
+            cross_check_hints: ["改善前數據、超標季別與閾值需與 3.3.2 及 1.1.3 完全對齊"]
+          - code: "3.3.2"
+            title: "跨年度臨床照護成效分析"
+            is_mandatory: true
+            criteria_guide: "檢視跨年度（如近 2–3 年）各項臨床品質指標達成趨勢，明確標註分子分母、單位與統計區間，並誠實說明未達標季別之改善軌跡。"
+            expected_pdca: ["C", "A"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "多年度品質指標趨勢統計表（C）"
+              - "指標波動說明與異常檢討摘要（C/A）"
+            cross_check_hints: ["嚴查分子＞分母、單位誤寫（如 g/dL 寫成 %）、疑似複製貼上及未達標卻寫皆符合之錯誤"]
+          - code: "3.3.3"
+            title: "醫療資源整合與利用效率分析"
+            is_mandatory: false
+            criteria_guide: "檢視團隊整合照護導入前後之醫療資源利用、成本效益、住院或急診減少趨勢，以及居家透析或跨團隊介入節省成效。"
+            expected_pdca: ["C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "資源利用與成本效益統計分析表（C）"
+            cross_check_hints: ["人力配置、新收案成長與疫苗／安寧比率需與 1.2.1、2.1.1、2.2.5 一致"]
+          - code: "3.3.4"
+            title: "臨床資訊化與智慧醫療輔助成效"
+            is_mandatory: false
+            criteria_guide: "檢視團隊建置之資訊系統輔助工具（如收案自動提示、指標儀表板、危急值推播、AI 預警或個管平台）對臨床作業效率與安全之實證成效。"
+            expected_pdca: ["D", "C"]
+            care_settings: ["outpatient", "hd", "pd", "ward"]
+            typical_evidence:
+              - "資訊系統畫面截圖與效益比較數據（D/C）"
+            cross_check_hints: ["資訊化數據（如危急值回覆率）之統計區間需與 2.2.11 一致"]
+          - code: "3.3.5"
+            title: "創新照護與特色展現"
+            is_mandatory: false
+            criteria_guide: "檢視團隊發展之具特色或創新照護模式（如醫適能／衰弱篩檢、PROMs 生活品質評估、遠距居家透析管理、跨院轉銜特色等）與實質成效數據。"
+            expected_pdca: ["D", "C", "A"]
+            care_settings: ["outpatient", "hd", "pd"]
+            typical_evidence:
+              - "特色照護執行方案與對象規範（P/D）"
+              - "特色項目涵蓋率與前後測成效統計（C）"
+            cross_check_hints: ["特色篩檢對象範圍與涵蓋率分母口徑需與 1.1.3、2.2.1 一致"]

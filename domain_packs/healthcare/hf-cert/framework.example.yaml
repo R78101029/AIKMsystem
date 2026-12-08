@@ -1,0 +1,222 @@
+# 心衰竭（Heart Failure）照護品質認證示範框架（3 章 9 節 24 條）
+# 嚴守 ADR-0003：text_policy = summary，嚴禁包含官方評鑑條文原文（禁止 body_text 欄位）。
+
+framework:
+  code: DEMO-HF-CERT
+  name: 心衰竭照護品質認證示範框架（醫點自撰評核指引）
+  publisher: 示範醫療領域套件（非官方原文）
+  kind: disease_certification
+  text_policy: summary
+  version_label: "2026-demo"
+  source_note: "自撰 3 章 9 節 24 條心衰竭示範結構與評核指引，僅供多病種領域套件擴充驗證使用"
+
+chapters:
+  - code: "1"
+    title: "團隊運作與管理"
+    sections:
+      - code: "1.1"
+        title: "團隊發展"
+        standards:
+          - code: "1.1.1"
+            title: "跨專業心衰團隊組織架構"
+            is_mandatory: true
+            criteria_guide: "檢視是否成立心臟內科醫師、心衰個管師、臨床藥師、營養師、復健治療師與社工之跨專業整合照護團隊與組織架構。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["心衰團隊組織章程與職責矩陣（P）", "最新跨職類成員名冊（D）"]
+          - code: "1.1.2"
+            title: "團隊領導與核心運作會議"
+            is_mandatory: true
+            criteria_guide: "檢視團隊核心領導與定期跨專業運作會議實績，含會議頻率、出席簽到與品質改善檢討追縱。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["心衰團隊定期會議紀錄（D）", "年度策略目標追蹤統計表（C）"]
+      - code: "1.2"
+        title: "人員管理"
+        standards:
+          - code: "1.2.1"
+            title: "團隊人員資格與專責配置"
+            is_mandatory: true
+            criteria_guide: "檢視心衰專科醫師、專責個管師、心臟專科藥師與復健人員執照資格與合理護病照護人力配置。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["人員證照與訓練合格清冊（D）"]
+          - code: "1.2.2"
+            title: "心衰照護教育訓練計畫"
+            is_mandatory: true
+            criteria_guide: "檢視各職類成員心衰竭分期診療、急性失代償處置與出院衛教持續教育訓練計畫及完訓紀錄。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["教育訓練簽到表與測驗紀錄（D）"]
+          - code: "1.2.3"
+            title: "醫師進階診療與裝置授權機制"
+            is_mandatory: true
+            criteria_guide: "檢視心臟科醫師執行心導管、機械循環輔助及植入式心律調節／去顫器（CRT/ICD）之診療授權核定機制與醫院能力邊界一致性。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["ward", "icu"]
+            typical_evidence: ["醫師診療進階授權書與定期複審紀錄（D）"]
+      - code: "1.3"
+        title: "病人安全"
+        standards:
+          - code: "1.3.1"
+            title: "病人安全計畫與高警訊用藥防護"
+            is_mandatory: true
+            criteria_guide: "檢視病人辨識、血管活性藥物與高警訊心衰靜脈輸注防護規範及跌倒出血預防稽核紀錄。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["高警訊藥物防護 SOP（P）", "病房雙重核對查檢紀錄（D）"]
+      - code: "1.4"
+        title: "風險管理"
+        standards:
+          - code: "1.4.1"
+            title: "照護場域風險管理與 HVA 分析"
+            is_mandatory: true
+            criteria_guide: "檢視針對門診、心衰急性病房與加護病房執行危害脆弱度分析（HVA）及斷電停水資訊中斷處置策略。"
+            expected_pdca: ["P", "D", "A"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["各單位年度 HVA 風險評估表（P/D）"]
+          - code: "1.4.2"
+            title: "急性失代償與休克緊急應變演練"
+            is_mandatory: true
+            criteria_guide: "檢視門診與心肺復健室突發心因性休克、肺水腫緊急後送與火災斷電優先疏散應變計畫及實際演練檢討。"
+            expected_pdca: ["P", "D", "A"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["緊急災害應變 SOP（P）", "現場模擬演練簽到與檢討報告（D/A）"]
+
+  - code: "2"
+    title: "專業的臨床照護"
+    sections:
+      - code: "2.1"
+        title: "病人規範"
+        standards:
+          - code: "2.1.1"
+            title: "心衰竭收案條件與 LVEF 分型界定"
+            is_mandatory: true
+            criteria_guide: "檢視是否明訂心衰竭（HFrEF、HFmrEF、HFpEF）LVEF 閾值判定與急性／門診收案、排除及結案追蹤條件，且全文件收案閾值一致。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["心衰竭收案管理辦法（P）", "LVEF 分型收案統計清冊（D）"]
+          - code: "2.1.2"
+            title: "高危險再住院族群辨識規範"
+            is_mandatory: true
+            criteria_guide: "檢視高齡共病、反覆住院、腎功能惡化與嚴重利尿劑阻抗病人之高危險群操作型定義與追蹤標記機制。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["高危險族群篩檢風險評分標準（P）"]
+          - code: "2.1.3"
+            title: "病人權利與侵入性處置知情同意"
+            is_mandatory: true
+            criteria_guide: "檢視病人知情同意書完整性、隱私保護規範以及末期心衰安寧緩和醫療諮商權益說明。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["知情同意稽核統計與抽審表（D）"]
+      - code: "2.2"
+        title: "照護作業流程"
+        standards:
+          - code: "2.2.1"
+            title: "個別化心衰照護計畫與臨床路徑"
+            is_mandatory: true
+            criteria_guide: "檢視是否依紐約心臟協會分級（NYHA）與 LVEF 分型建立個別化住院及門診標準臨床路徑（Care Map）。"
+            expected_pdca: ["P", "D"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["心衰竭急性期及慢性期臨床路徑（P）"]
+          - code: "2.2.2"
+            title: "跨專業共病整合照護機制"
+            is_mandatory: true
+            criteria_guide: "檢視針對心腎症候群、糖尿病、睡眠呼吸中止與心房顫動之跨科聯合門診或會診共同照護流程。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "ward"]
+            typical_evidence: ["心腎／糖尿病共病會診紀錄統計（D/C）"]
+          - code: "2.2.3"
+            title: "GDMT 四大支柱藥物處方與劑量滴定"
+            is_mandatory: true
+            criteria_guide: "檢視 HFrEF 核心指南導向藥物治療（GDMT 四大支柱：ARNI/ACEI/ARB、Beta-blocker、MRA、SGLT2i）目標劑量滴定與禁忌症記載率。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "ward"]
+            typical_evidence: ["GDMT 用藥滴定 SOP（P）", "出院與門診 GDMT 四類用藥達成率統計（C）"]
+          - code: "2.2.4"
+            title: "病人及家屬參與醫病共享決策（SDM）"
+            is_mandatory: true
+            criteria_guide: "檢視裝置治療選擇、進階心衰轉銜與安寧預立醫療決定等 SDM 決策輔助工具（PDA）應用與回饋追蹤。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "ward"]
+            typical_evidence: ["SDM 輔助表單與完成率統計（D/C）"]
+          - code: "2.2.5"
+            title: "心肺復健運動訓練與個別化衛教"
+            is_mandatory: true
+            criteria_guide: "檢視每日體重鹽分液體限制衛教、心臟復健運動處方分級啟動及六分鐘行走測試功能進步追蹤。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "ward"]
+            typical_evidence: ["心肺復健轉介與完成率季報（C）"]
+          - code: "2.2.6"
+            title: "出院準備與 14 日轉銜追蹤照護"
+            is_mandatory: true
+            criteria_guide: "檢視急性住院病人出院準備清單、出院後 72 小時電話關懷與 14 日內心衰門診複診回診率管理。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "ward"]
+            typical_evidence: ["出院準備轉銜查核表（D）", "出院 14 日回診追蹤率（C）"]
+          - code: "2.2.7"
+            title: "NT-proBNP／腎功能／鉀離子危急值追蹤"
+            is_mandatory: true
+            criteria_guide: "檢視高血鉀、嚴重低血鈉、急性腎衰竭與 NT-proBNP 顯著上升之檢驗危急值即時通報及劑量調整處置時效。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["高血鉀危急值通報 SOP（P）", "危急值即時回覆率監測報表（C）"]
+      - code: "2.3"
+        title: "臨床紀錄品質"
+        standards:
+          - code: "2.3.1"
+            title: "心衰門診與住院追蹤病歷紀錄完整性"
+            is_mandatory: true
+            criteria_guide: "檢視是否定期稽核 NYHA 分級、體液鬱血徵象、LVEF 與藥物滴定禁忌紀錄在門診及出院病摘的完整記載度。"
+            expected_pdca: ["P", "D", "C"]
+            care_settings: ["outpatient", "ward"]
+            typical_evidence: ["病歷書寫完整性季稽核表（C）"]
+
+  - code: "3"
+    title: "品質提升及成果"
+    sections:
+      - code: "3.1"
+        title: "品質監測"
+        standards:
+          - code: "3.1.1"
+            title: "心衰竭品質監測指標定義"
+            is_mandatory: true
+            criteria_guide: "檢視流程與結果品質指標之分子、分母、排除條件與合理目標閾值設定清單（含統計截止點口徑）。"
+            expected_pdca: ["P", "C"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["心衰品質指標操作型定義一覽表（P）"]
+          - code: "3.1.2"
+            title: "30 日非計畫性再住院與指標定期檢討"
+            is_mandatory: true
+            criteria_guide: "檢視心衰出院 30 日非計畫性再住院率、死亡率及未達閾值項目之異常根本原因檢討與改善追蹤。"
+            expected_pdca: ["C", "A"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["季度品質指標檢討會議與異常分析（C/A）"]
+          - code: "3.1.3"
+            title: "病人就醫經驗與生活品質調查"
+            is_mandatory: false
+            criteria_guide: "檢視定期針對心衰病人與主要照顧者實施滿意度或生活品質問卷評估與改善措施。"
+            expected_pdca: ["C", "A"]
+            care_settings: ["outpatient", "ward"]
+            typical_evidence: ["年度滿意度調查統計分析報告（C）"]
+      - code: "3.2"
+        title: "異常事件通報"
+        standards:
+          - code: "3.2.1"
+            title: "異常事件通報與根本原因分析"
+            is_mandatory: true
+            criteria_guide: "檢視用藥過敏、急性腎惡化或住院跌倒警訊異常事件通報機制與根本原因分析（RCA）落實情形。"
+            expected_pdca: ["P", "D", "A"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["心衰不良事件 RCA 檢討改善報告（A）"]
+      - code: "3.3"
+        title: "品質成效"
+        standards:
+          - code: "3.3.1"
+            title: "心衰品質提升專案 PDCA 與跨年度成效"
+            is_mandatory: true
+            criteria_guide: "檢視提升 GDMT 達成率、降低 30 日再住院率或心臟復健轉介之品管圈／PDCA 改善專案成果與跨年度趨勢分析。"
+            expected_pdca: ["C", "A"]
+            care_settings: ["outpatient", "ward", "icu"]
+            typical_evidence: ["GDMT／再住院品管圈改善專案（A）", "三年品質成效趨勢簡報（C）"]

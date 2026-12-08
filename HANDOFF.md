@@ -1,158 +1,58 @@
-# 交接文件：AIKM 專案（交給 Antigravity）
+# 交接與專案現況總覽（AIKM 專案）
 
 | 項目 | 內容 |
 |---|---|
 | 文件編號 | AIKM-PM-003 |
-| 版次 | 1.0 |
-| 日期 | 2026-12-05 |
-| 交出 | Claude Code（雲端工作階段，2026-11-02 起） |
-| 接手 | Antigravity |
-| 專案負責人 | 醫點（本專案所有決策由負責人拍板） |
+| 版次 | 2.2 |
+| 日期 | 2026-12-08 |
+| 現行活躍架構 | v2.2 多病種疾病認證（CKD ＋ HF）雙向 Graph、跨主檔三方校對與 Word 自評表企業平台（[ADR-0024](docs/adr/0024-pivot-single-disease-cert-graph-engine.md)、[ADR-0025](docs/adr/0025-dual-mode-bidirectional-graph-and-ledger.md)） |
+| 專案負責人 | 醫點（本專案所有架構與規格決策由負責人拍板） |
 
 ---
 
 ## 0. 三十秒摘要
 
-- **專案**：醫療機構「標準框架導向」的知識管理（KM）＋ AI 稽核覆蓋層。以**評鑑條款**為錨點，以**證據規格**（什麼紀錄、多久一次、誰產生、需含哪些要素）為翻譯層。AI 負責歸類、要素檢查、辦法與紀錄的一致性稽核，輸出燈號、準備度與一鍵佐證清單。
-- **目前階段**：需求分析，約完成八成。**還沒有寫任何產品程式碼**。已有的程式只有資料模型 v0.1 草稿（`db/`）和一次技術驗證（`eval/`）。
-- **接手後第一件事**：向負責人確認第 4 節的待決事項，接著完成 UC-03～05，再把需求規格書定版為 v1.0。
-- **分支**：`claude/great-tesla-w2819e` 是程式庫唯一的分支，還沒有 `main`，也還沒有開過 PR。
+- **定位轉向（v2 → v2.1）**：依 [ADR-0024](docs/adr/0024-pivot-single-disease-cert-graph-engine.md) 與 [ADR-0025](docs/adr/0025-dual-mode-bidirectional-graph-and-ledger.md)，現階段**不整合全院既有 KM、不綁定全院 IT**，聚焦服務 3–5 人專科認證團隊（首波：**慢性腎臟病 CKD 照護品質認證**），並**雙模式並重**（支援空白 `.docx` 從零起草，及直接吃進既有自評表／計畫書／簡報／SOP 進行體檢糾錯與專卷 PDF 組裝）。
+- **目前進度**：**v2.2 Loop 1–5（M1＋M2 全部 33/33 需求 100% 完成並通過實機驗證）**：除既有 M1 雙向知識圖譜、假修訂過濾與 ≤2 頁乾淨專卷輸出外，已於 Loop 5 完成心衰竭（`hf-cert` 24 條）多病種熱插拔、`0003` 遷移與 `v_graph_edge.embeds_from_source`、OOXML `<c:chart>` 圖表解析＋掃描 PDF OCR 掛勾、內嵌截圖 SHA-256 原檔溯源、自評×計畫×簡報三方交叉校對、分角色模擬委員 Tracer 壓力測試、團隊權限與不可竄改稽核軌跡、零 CDN **8 分頁 Web UI**，以及 **6 維度 100% 通過**之黃金評測（[`eval/ckd-v2-golden/`](eval/ckd-v2-golden/evaluate.py)）。
+- **原全院性規劃（`AIKM-REQ-001`）**：暫緩列為長期願景（Phase 2+），完整文件保留於 `docs/01-requirements/requirements.md` 與 `docs/02-architecture/architecture.md`。
 
-## 1. 必讀順序
+## 1. 必讀文件索引
 
-| 順序 | 檔案 | 為什麼要讀 |
+| 順序 | 檔案 | 說明 |
 |---|---|---|
-| 1 | `CLAUDE.md` | 專案規則。雖然檔名是 Claude，**內容適用於任何 AI 助手**，建議設成 Antigravity 的工作區規則 |
-| 2 | `docs/00-project/handoff.md` | 專案起點（最初的交接摘要） |
-| 3 | `docs/01-requirements/requirements.md` | 需求規格書 v0.4，約 157 條有效需求，有編號、優先序、階段 |
-| 4 | `docs/01-requirements/use-cases/` | UC-01 導入建置、UC-02 日常繳交 |
-| 5 | `docs/adr/README.md` | 19 項架構決策 |
-| 6 | `docs/02-architecture/architecture.md` | 六層架構、轉接器、模組 |
-| 7 | `docs/discussions/` | 每一輪討論的摘要，依日期排列。**決策的「為什麼」在這裡** |
-| 8 | `docs/00-project/project-plan.md` | 里程碑、風險 |
-| 9 | `docs/04-test/spike-boot02-extraction-2026-11-03.md` | 技術驗證報告 |
+| 1 | [CLAUDE.md](CLAUDE.md) | 專案最高開發紀律與合規紅線（所有 AI 助手必守） |
+| 2 | [requirements-v2-disease-cert.md](docs/01-requirements/requirements-v2-disease-cert.md) | `AIKM-REQ-002` v1.1-draft：33 條需求（`M1` 28 條、`M2` 5 條） |
+| 3 | [architecture-v2-disease-cert.md](docs/02-architecture/architecture-v2-disease-cert.md) | `AIKM-ARC-002` v0.2：極簡四層架構、雙模式雙向資料流、7 大 AI 任務 |
+| 4 | [data-model-v2-disease-cert.md](docs/03-design/data-model-v2-disease-cert.md) | `AIKM-DES-002` v0.2：復用 `0001` 核心表＋`0002` 疾病認證擴充設計 |
+| 5 | [ADR 清單](docs/adr/README.md) | ADR-0001～0025（含 v2.1 雙模式與指標帳本決策） |
+| 6 | [討論紀錄](docs/discussions/) | 各輪重要決策與實戰對齊脈絡（最新：`2026-12-06-ckd-field-alignment-v2-1.md`） |
+| 7 | [project-plan.md](docs/00-project/project-plan.md) | 6 週 3-Sprint 路線與風險控管（v0.6） |
+| 9 | [patent-and-monetization.md](docs/00-project/patent-and-monetization.md) | `AIKM-BIZ-001` v1.0：四大發明專利技術揭露書草案與三階層商業變現藍圖 |
+| 10 | [ckd-v2-golden-eval-2026-12-07.md](docs/04-test/ckd-v2-golden-eval-2026-12-07.md) | `AIKM-TST-002`：CKD v2.1 黃金評測報告（100% 通過門檻） |
 
-## 2. 工作方式（負責人的要求，務必遵守）
+## 2. Sprint 1 已完成交付清單
 
-1. **負責人說「先討論」「先不要動手」時，只討論，不改檔案。**負責人重視先想清楚再做。
-2. **每次重要討論結束後，把摘要寫入 `docs/discussions/YYYY-MM-DD-主題.md`。**原始對話不會進程式庫，討論紀錄是唯一的正式紀錄（ISO/IEC 29110）。
-3. **架構決策**寫成新的 ADR；被推翻時新增一份 ADR 並註明取代關係，舊的不刪除、不改寫。
-4. **需求變更**要修訂 `requirements.md`，提高版次，並在第 7 節「修訂紀錄」加一列，連到對應的討論紀錄。
-5. **正式文件**的開頭都有表格：文件編號、版次、狀態、日期。
-6. **語言**：文件與介面用繁體中文；程式碼、資料庫、API 命名用英文。
-7. 負責人沒有回覆某些問題就說「繼續」時，可以**採用建議的預設值**，但文件中要標示「暫定，待負責人確認」。
-8. 負責人提供網址請你參考時，先讀實際內容再評論；讀不到就直說，不要猜。
+- **資料庫層**：
+  - `db/migrations/0001_knowledge_core.sql`（維持零更動）
+  - `db/migrations/0002_disease_cert_v2.sql`（專案區、`requirement_guide`、SSOT 單一主檔索引、`doc_profile`、多條文 `placeholder_reference`、`metric_fact_entry`、雙模式 `self_assessment_*`、`audit_log` 只增不改觸發器、MVE 自動標記待重審觸發器、擴充 `v_graph_edge`）
+  - `db/seed/0002_ckd_cert_demo.sql`（匯入 3 大章 10 小節 39 項 `DEMO-CKD-CERT` 示範結構，嚴守 `text_policy = 'summary'`）
+  - `db/tests/smoke.sql`（#1～#10 實機冒煙測試全數通過）
+- **應用層（`src/`）**：
+  - `src/adapters/`：內容定址 SHA-256 不可變儲存（`storage.py`）、多格式解析含 `.docx` 合併格去重／殘留註解／表頭擷取（`parsers.py`）、PostgreSQL 16 + pgvector 持久化（`pg_repository.py`）
+  - `src/core/`：環境設定（`config.py`）、領域套件載入與著作權檢查（`domain_pack.py`）、表頭感知＋台灣身分證檢查碼個資遮蔽（`pii_masker.py`）、SSOT 零差異防呆（`ssot_diff.py`）、代碼前綴權責推論（`owner_inference.py`）、核心組裝與攝取服務（`ingestion.py`）
+  - `src/ai/`：七大任務 Pydantic 介面、`MaskedChunkPayload` 隔離界線與 1024 維向量閘道（`tasks.py`）
+  - `src/api/` 與 `src/web/`：FastAPI REST 端點與 Jinja2 39 條示範展示頁
+- **自動化測試與 CI**：
+  - `tests/`：模擬 CKD 測試工廠＋單元／API／實機 PostgreSQL 持久化整合測試
+  - `.github/workflows/ci.yml`：涵蓋 `pgvector/pgvector:pg16` 冒煙測試、DB 整合測試、`pytest`、SRS 規則與領域套件著作權檢查
 
-`CLAUDE.md` 中「不可違反的規則」摘要：
-- 呼叫方向只能由上往下：Agent → 應用模組 → AI 服務層 → 核心 → 轉接器。應用模組不直接呼叫模型。
-- 原檔不搬家；證據確認時另存不可修改的副本（ADR-0004）。
-- 非 `full` 的框架不可以存條文原文（資料庫觸發器強制，ADR-0003）。
-- AI 產出必附原文出處，預設為待審；每次模型呼叫都留紀錄。
-- 真實院內資料、合約、密鑰不可以進程式庫；seed 和測試只用模擬資料。
-- 已合併的資料庫遷移腳本不可以修改，只能新增。
-- 核心不可以寫死醫療專有名詞，一律放在領域套件（ADR-0013）。
+## 3. 已完成 5-Loop 交付與商業擴展準備
 
-## 3. 目前狀態總覽
+1. **Loop 1–5 工程交付完成（33/33 M1＋M2 需求全達標）**：涵蓋雙病種（`ckd-cert` 39 條 ＋ `hf-cert` 24 條）、雙向知識圖譜、跨主檔三方校對（`GAUD-06`）、OOXML 圖表＋可插拔 OCR（`ING-03`）、內嵌截圖密碼學原檔溯源（`ING-05`）、模擬評鑑委員 Tracer 壓力測試（`GAUD-04`）、專案團隊成員與稽核軌跡（`CERT-04`、`NFRV-02`）、乾淨 `.docx`＋書籤專卷 PDF/ZIP 匯出、純離線 8 分頁 Web UI 與正式容器堆疊（`deploy/docker-compose.prod.yml`）。
+2. **後續推廣與更多病種擴充**：可依 [patent-and-monetization.md](docs/00-project/patent-and-monetization.md)（v1.1，七項專利技術特徵）推進專利申請，並以零核心程式碼修改方式新增 AMI、Stroke、DM 等 `domain_packs/`。
 
-| 領域 | 狀態 | 位置 |
-|---|---|---|
-| 需求 | v0.4 草稿。UC-01、UC-02 完成；UC-03～05 未完成；**尚未定版** | `docs/01-requirements/` |
-| 架構 | v0.2 草稿：六層架構，含 Agent 編排層；19 項 ADR | `docs/02-architecture/`、`docs/adr/` |
-| 資料模型 | **v0.1 草稿，落後於決策**。已列出 17 項 v0.2 修訂，尚未實作 | `docs/03-design/data-model.md`、`db/` |
-| 技術驗證 | 完成一次：從辦法抽取證據規格（12/12 找到、4/4 問題偵測、0 誤抽） | `eval/boot02-extraction/`、`docs/04-test/` |
-| 產品程式碼 | 無 | — |
-| 開發流程 | 依 ISO/IEC 29110；PR 範本、Issue 範本已建立；**沒有 CI** | `docs/09-quality/`、`.github/` |
-| 對外溝通 | 給文管與資訊單位的系統示意頁（已存檔） | `docs/00-project/communications/` |
-| 市場分析 | v0.1，**內部文件，不可對外分享** | `docs/00-project/market-analysis.md` |
+## 4. 不可違反的開發紅線（摘自 `CLAUDE.md`）
 
-## 4. 待負責人確認的事項（接手後先問）
-
-| # | 事項 | 目前狀態 | 出處 |
-|---|---|---|---|
-| 1 | UC-02 的 6 項決定：任務指派、本期無紀錄、事件型紀錄的燈號、多檔案證據、AI 沒通過能否附說明送出、提醒時間點 | 依建議**暫定採用**，已寫入需求 v0.4 | UC-02 末節 |
-| 2 | UC-01 的 2 項：辦法問題清單的流向、導入時程的期待 | 問題清單暫定「品管篩選後轉給文管」；時程待定 | UC-01 末節 |
-| 3 | **UC-03 的 ISO 化提案**（見下方說明） | 只在對話中提出，**尚未寫進需求**；但投資簡報第 10 頁已經用到 | `docs/discussions/2026-12-05-iso-pitch-handoff.md` |
-| 4 | 品管有幾人、每月可以處理多少筆審核 | 未回覆。這決定「高信心自動通過＋抽樣覆核」（REV-04）是否要從產品版提前 | 同上 |
-| 5 | 燈號期間的計算規則：日曆期間或評鑑週期（DASH-04） | 負責人表示細節之後再談 | 需求第 6 節 |
-| 6 | 建立 `main` 分支並設定保護規則 | 負責人尚未決定由誰設定 | 開發程序第 8 節 |
-| 7 | cyodaa.com 想借鑒什麼 | 網站讀不到，負責人沒有核准網路變更，搜尋也找不到 | 同 #3 的討論紀錄 |
-
-**UC-03 的 ISO 化提案**是負責人要求「依 ISO 概念處理 KM，但保留彈性」之後提出的，內容如下：
-- **分級**：預設「主要不符合／次要不符合／觀察／改善機會」，名稱可以自訂；另加「立即風險」標記，涉及病人安全時立即通知。
-- **結案規則**：主要不符合要經過「矯正 → 原因分析 → 矯正措施 → 有效性確認（下一期紀錄檢查通過）」；次要不符合矯正即可，由下一期自動驗證。
-- **觀察與改善機會**不進審核佇列，彙整進週報與管理審查報告。
-- **排序**：依「分級 × 證據規格的風險等級」排序，再看等待時間。
-- **候選需求**：PDCA-03、PDCA-04（分級流程、有效性確認自動化）、SPEC-09（規格風險等級）、KM-01（經驗學習回流成辦法修訂建議）、MR-01（管理審查輸入報告）、AUD-04（人工內部稽核計畫，產品版）；並在領域套件中加入 ISO 9001 與 ISO 30401 的條款結構（只存結構）。
-
-## 5. 下一步工作（建議順序）
-
-| 順序 | 工作 | 產出 |
-|---|---|---|
-| 1 | 處理第 4 節的待決事項 | 更新 UC-01、UC-02、需求、討論紀錄 |
-| 2 | **UC-03 品管審核與稽核** → **UC-04 文管生效流程與改版** → **UC-05 評鑑前調閱佐證** | `docs/01-requirements/use-cases/UC-03～05` |
-| 3 | 需求規格書定版為 v1.0（負責人在 PR 上核准） | 需求基準 |
-| 4 | 資料模型 v0.2：實作 `data-model.md` 列出的 17 項修訂，新增 `db/migrations/0002_*.sql`（**不可以修改 0001**） | 新的資料庫遷移腳本、冒煙測試 |
-| 5 | 技術驗證的後續：提示詞 v2（頻率與完成時限分開、要素涵蓋跨條文的要求）；擴充到 10–15 份格式較亂的模擬辦法；地端模型測試 | `eval/boot02-extraction/` |
-| 6 | 模組邊界與介面規格；逐項估算工作量（MVP-1 預期大於原估的 3–4 人月） | `docs/02-architecture/`、專案計畫 |
-| 7 | MVP-0 開發，約 2 人月（ADR-0019）。主線：匯入辦法 → AI 抽取證據規格 → 人審 → 任務 → 上傳 → 歸類 → 要素檢查 → 一致性稽核 → 人審 → 燈號 → 佐證清單 | `src/` |
-
-技術選型（暫定，架構文件第 7 節）：PostgreSQL 16 + pgvector（已定）、Python FastAPI、伺服器端渲染的簡單頁面、S3 相容物件儲存做為證據副本。
-
-## 6. 負責人自己要推動的院內與商業事項（不是開發工作）
-
-- [ ] **最高風險**：請試點醫院的資訊室，向現有 KM 廠商確認舊資料的匯出（原檔＋描述資料＋評鑑模組的條文對應），務必在合約到期前完成。細節在專案計畫的風險 #1。
-- [ ] 使用試點醫院任何真實資料之前，先完成書面揭露與試點同意。
-- [ ] 律師審閱：試點合約、與現有廠商合約的限制條款。
-- [ ] 與試點醫院的文管、資訊單位開會（可以使用系統示意頁）。
-- [ ] 填入投資簡報的佔位符（見第 7 節）。
-
-## 7. 程式庫以外的資產（Antigravity 無法直接存取）
-
-| 資產 | 位置 | 狀態 |
-|---|---|---|
-| 系統示意頁 | claude.ai Artifact（私人連結） | **程式庫已有存檔**：`docs/00-project/communications/2026-11-03-system-overview-dc-it.html` |
-| **投資簡報（23 張）** | claude.ai Artifact（私人，只有負責人可以開啟；連結請向負責人索取） | **沒有存進程式庫**。結構：主文 19 張（問題、時機、解決方案、7 張設計細節、差異化、技術驗證、信任設計、商業模式、進度、風險、募資）＋附件 4 張（延伸到其他醫院）。紅色佔位符待填：聯絡方式、團隊背景、募資金額與用途比例、價格、全國醫院家數、市場規模 |
-| 原始對話 | Claude Code 雲端工作階段 | 不在程式庫。內容已整理在 `docs/discussions/` |
-
-簡報內容的注意事項：
-- 刻意**不點名**試點醫院與現有廠商。
-- 技術驗證的數據照實呈現，並寫明限制。
-- 第 10 頁（文件管制與 ISO）使用了第 4 節 #3 尚未確認的提案；負責人若不同意要修改。
-
-## 8. 環境與指令
-
-| 用途 | 指令 | 需求 |
-|---|---|---|
-| 驗證資料模型（不需要 Docker） | `./tools/db-test-local.sh` | 本機有 `postgresql-16` 和 `postgresql-16-pgvector` |
-| 用 Docker 驗證 | `cp .env.example .env && make db-up db-migrate db-seed db-test` | Docker Compose |
-| 技術驗證評分 | `python3 eval/boot02-extraction/score.py eval/boot02-extraction/runs/<執行資料夾>` | Python 3 |
-
-技術驗證的規則：
-- 抽取程序**只能讀** `prompt.md` 和 `policies/`，**不可以接觸** `expected/` 標準答案，這是盲測。
-- 每次執行的輸出放在 `runs/<日期>-<標籤>-<提示詞版本>/`。
-- 第一次驗證使用兩個子代理，分別是大型與小型雲端模型。開發環境當時沒有模型 API 金鑰；接手後若要重跑，需要能呼叫 LLM 的環境。
-
-## 9. 敏感與合規提醒
-
-- `docs/00-project/market-analysis.md` 是**內部文件**：內含試點醫院使用現有廠商系統的經驗，不可以分享給合作廠商或投資人。
-- 不使用現有廠商的保密資料（提案、報價、機密手冊、其整理的評鑑條文資料庫）。
-- 對外文件不點名試點醫院與現有廠商；涉及廠商時，寫成「使用情境與需求缺口」，不做產品評價。
-- 負責人與試點醫院有關係：試點免費、書面揭露、負責人迴避相關採購決策（`docs/00-project/compliance-checklist.md`）。
-- ISO、JCI 條文有著作權：只存結構，不存原文。
-
-## 10. 已知的落差與技術債
-
-| 項目 | 說明 |
-|---|---|
-| 資料模型落後 | v0.1 尚未反映以下決策：成員關係、設定繼承、任務表、內容定址儲存與證據副本、文件管制、簽核、Agent 執行紀錄、頻率單位「每班」、頻率與完成時限分開、辦法問題、適用單位等（共 17 項） |
-| 追溯矩陣 | 只填到 ADR 與部分設計；需求定版後要補齊 |
-| 簡報與需求不一致 | 簡報第 10 頁的 ISO 提案還沒寫進需求 |
-| ADR-0018 | 向量維度 1024 是暫定，MVP-1 前要再檢討 |
-| CI | 尚未建立。建議至少跑資料庫冒煙測試和評分腳本 |
-| 網路限制 | 競品官網（gss.com.tw、fansysoft.com、igms.com.tw）在原開發環境被擋，市場分析的功能描述只來自搜尋摘要 |
-
-## 11. 交接時的 git 狀態
-
-- 分支：`claude/great-tesla-w2819e`，所有內容都已推上遠端。
-- 遠端只有這一個分支，沒有 `main`，所以還沒有開過 PR。
-- 本交接文件與 2026-12-05 的討論紀錄，在同一個 commit 中加入。
+- 呼叫方向嚴守由上往下：`web / api -> core -> ai / adapters`；`api` 與 `web` 不得直接呼叫 `adapters` 或 `ai`。
+- 已合併之資料庫遷移（`0001_knowledge_core.sql`）不可修改；`non-full` 框架絕不可存入官方條文原文（`body_text` 必為 `NULL`）。
+- 原檔不搬家；所有 AI 判斷必附出處並只接受去識別後切段（`MaskedChunkPayload`）；真實院內資料、密鑰與合約絕不進入程式庫。

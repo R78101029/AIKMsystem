@@ -1,0 +1,394 @@
+{
+  "suite": "ckd-v2.2-enterprise-golden",
+  "version": "2026-12-08",
+  "note": "100% 合成臨床評測樣本（含 CKD + HF 多病種與跨主檔三方校對），嚴禁包含真實院名、姓名、院內文件編號或公版全文。",
+  "thresholds": {
+    "placement_top3_recall": 0.90,
+    "dangling_ref_recall": 0.90,
+    "conflict_recall": 0.90,
+    "citation_faithfulness": 1.00,
+    "triangulation_recall": 0.90,
+    "multidisease_hf_placement_recall": 0.90
+  },
+  "placement_cases": [
+    {
+      "id": "PLC-01",
+      "filename": "CKD跨團隊組織章程.docx",
+      "text": "成立慢性腎臟病跨專業照護團隊組織架構，由腎臟科主任擔任召集人，成員包含個管師、營養師、藥師與社工師，定期召開團隊運作會議。",
+      "expected_top3_any": ["1.1.1", "1.1.2"]
+    },
+    {
+      "id": "PLC-02",
+      "filename": "人員資格人力配置表.xlsx",
+      "text": "團隊專任慢性腎臟病衛教護理師與透析護理師人力配置，依規定取得腎臟病衛教師認證資格與護理師證照比例符合配置規範。",
+      "expected_top3_any": ["1.2.1"]
+    },
+    {
+      "id": "PLC-03",
+      "filename": "醫師診療授權書.docx",
+      "text": "主治醫師進階職權與臨床處置診療授權機制，包含血液透析導管植管、經皮腎臟切片術與特殊血管通路處置權限核定。",
+      "expected_top3_any": ["1.2.5"]
+    },
+    {
+      "id": "PLC-04",
+      "filename": "風險危害脆弱度分析報告.pdf",
+      "text": "1.4.1 團隊年度風險管理計畫與危害脆弱度分析（HVA），依發生機率與衝擊評估停水、火災與透析設備故障風險排序。",
+      "expected_top3_any": ["1.4.1"]
+    },
+    {
+      "id": "PLC-05",
+      "filename": "透析火災停水演練紀錄.pdf",
+      "text": "血液透析室緊急災害火災濃煙應變計畫演練，含病人安全疏散與斷電後送處置機制及檢討紀錄。",
+      "expected_top3_any": ["1.4.2"]
+    },
+    {
+      "id": "PLC-06",
+      "filename": "PreESRD收案作業規範.docx",
+      "text": "訂定 Pre-ESRD 與 Early CKD 病人收案標準、轉介條件、排除收案與結案追蹤流程機制。",
+      "expected_top3_any": ["2.1.1"]
+    },
+    {
+      "id": "PLC-07",
+      "filename": "高危險群篩檢分層辦法.docx",
+      "text": "2.1.2 訂定高危險群病人定義與辨識標準，針對合併糖尿病、嚴重蛋白尿、B/C型肝炎及反覆住院個案加強追蹤。",
+      "expected_top3_any": ["2.1.2"]
+    },
+    {
+      "id": "PLC-08",
+      "filename": "透析模式共享決策PDA統計.pptx",
+      "text": "運用醫病共享決策（SDM）輔助工具協助末期腎病病人與家屬比較血液透析、腹膜透析與安寧緩和療護選項，促進參與照護決策。",
+      "expected_top3_any": ["2.2.5"]
+    },
+    {
+      "id": "PLC-09",
+      "filename": "出院準備轉銜照護紀錄.docx",
+      "text": "2.2.7 慢性腎臟病住院病人出院準備服務與跨層級轉銜照護流程，追蹤出院後兩週門診回診與居家用藥銜接。",
+      "expected_top3_any": ["2.2.7"]
+    },
+    {
+      "id": "PLC-10",
+      "filename": "檢驗危急值通報作業規定.docx",
+      "text": "訂定檢查檢驗前中後照護及高血鉀、嚴重酸中毒等危急值即時通報作業，並每月稽核危急值一小時內回覆與處置追蹤。",
+      "expected_top3_any": ["2.2.11"]
+    },
+    {
+      "id": "PLC-11",
+      "filename": "腎毒性用藥整合檢核規範.docx",
+      "text": "建立 eGFR 下降病人劑量調整與止痛藥 NSAIDs 腎毒性用藥安全警示系統，藥師執行處方前置覆核與用藥指導。",
+      "expected_top3_any": ["2.2.12"]
+    },
+    {
+      "id": "PLC-12",
+      "filename": "病歷書寫品質稽核表.xlsx",
+      "text": "2.3.1 定期抽審腎臟科門診與透析治療病歷紀錄完整性，檢核檢驗判讀、衛教追蹤與照護計畫記載完整度。",
+      "expected_top3_any": ["2.3.1"]
+    },
+    {
+      "id": "PLC-13",
+      "filename": "品質指標季報分析.pptx",
+      "text": "3.1.2 品質監測指標定期監測統計與未達閾值異常檢討會議分析，追蹤血紅素與磷鈣乘積趨勢。",
+      "expected_top3_any": ["3.1.2"]
+    },
+    {
+      "id": "PLC-14",
+      "filename": "病人滿意度與就醫經驗調查.pdf",
+      "text": "每年執行血液透析及門診慢性腎臟病病人就醫經驗與滿意度問卷調查，彙整不滿意項目提出改善。",
+      "expected_top3_any": ["3.1.4"]
+    },
+    {
+      "id": "PLC-15",
+      "filename": "降低腹膜炎品管圈改善專案.pptx",
+      "text": "3.3.1 推動腹膜透析換液流程品管圈（QCC）與 PDCA 品質提升改善專案，透過護理師操作查核有效改善成效。",
+      "expected_top3_any": ["3.3.1"]
+    }
+  ],
+  "dangling_ref_cases": [
+    {
+      "id": "REF-01",
+      "clause_code": "1.4.2",
+      "text": "1.4.2 緊急應變計畫：依院級 SOP-NUR-012 辦理疏散，最近一次火災停水演練於 115/08/28 演練完成。",
+      "expected_refs": [
+        {"ref_kind": "sop_code", "ref_key": "SOP-NUR-012"},
+        {"ref_kind": "drill_date", "ref_key": "115/08/28"}
+      ]
+    },
+    {
+      "id": "REF-02",
+      "clause_code": "2.2.12",
+      "text": "2.2.12 用藥安全機制：遵循院級藥事管理規範 SOP-PHM-008 及腎功能劑量調整提醒。",
+      "expected_refs": [
+        {"ref_kind": "sop_code", "ref_key": "SOP-PHM-008"}
+      ]
+    },
+    {
+      "id": "REF-03",
+      "clause_code": "1.1.2",
+      "text": "1.1.2 團隊定期召開跨專業聯繫會議，最近會議日期為 115/09/15 會議討論品質指標。",
+      "expected_refs": [
+        {"ref_kind": "meeting_date", "ref_key": "115/09/15"}
+      ]
+    },
+    {
+      "id": "REF-04",
+      "clause_code": "2.2.1",
+      "text": "2.2.1 依照護標準作業書 SOP-CKD-204 執行收案衛教與個案追蹤。",
+      "expected_refs": [
+        {"ref_kind": "sop_code", "ref_key": "SOP-CKD-204"}
+      ]
+    },
+    {
+      "id": "REF-05",
+      "clause_code": "1.4.2",
+      "text": "SOP-HD-999 修訂紀錄：\n2021-03-10 制定緊急斷電作業程序。\n2026-04-01 已檢視，內容仍適用。\n2026-06-01 格式調整。",
+      "filename": "SOP-HD-999_緊急作業程序.docx",
+      "expected_substantive_revision_date": "2021-03-10"
+    }
+  ],
+  "conflict_cases": [
+    {
+      "id": "AUD-01",
+      "name": "分子分母倒置算術錯誤",
+      "expected_audit_kind": "ledger_conflict",
+      "institutional_profile": {"provides_kidney_transplant": false, "care_settings": ["hd"]},
+      "docs": [
+        {
+          "filename": "自評表_算術錯誤.docx",
+          "role": "self_assessment",
+          "is_master": true,
+          "text": "3.3.2 末期腎病衛教統計表：達成率 72.1% (68/49)。",
+          "clause_codes": ["3.3.2"]
+        }
+      ]
+    },
+    {
+      "id": "AUD-02",
+      "name": "跨條文統計截止期間與數值漂移",
+      "expected_audit_kind": "ledger_conflict",
+      "institutional_profile": {"provides_kidney_transplant": false, "care_settings": ["hd"]},
+      "docs": [
+        {
+          "filename": "自評表_雙條文不一致.docx",
+          "role": "self_assessment",
+          "is_master": true,
+          "text": "2.2.11 115年1-6月 危急值1小時回覆率 58.2% (385/661)，閾值 >=80%。\n3.3.4 115年1-9月 危急值1小時回覆率 91.1% (410/450)，閾值 >=80%。",
+          "clause_codes": ["2.2.11", "3.3.4"]
+        }
+      ]
+    },
+    {
+      "id": "AUD-03",
+      "name": "機構邊界矛盾（無移植中心卻宣稱移植照護）",
+      "expected_audit_kind": "consistency",
+      "institutional_profile": {"provides_kidney_transplant": false, "care_settings": ["hd"]},
+      "docs": [
+        {
+          "filename": "自評表_移植宣稱.docx",
+          "role": "self_assessment",
+          "is_master": true,
+          "text": "1.2.5 主治醫師授權項目包含血液透析植管、腎臟切片及腎臟移植手術術後照護。",
+          "clause_codes": ["1.2.5"]
+        }
+      ]
+    },
+    {
+      "id": "AUD-04",
+      "name": "跨場域結構對稱缺口（缺腹膜透析場域緊急 SOP）",
+      "expected_audit_kind": "symmetry_gap",
+      "institutional_profile": {"provides_kidney_transplant": false, "care_settings": ["hd", "pd"]},
+      "docs": [
+        {
+          "filename": "SOP-HD-001_血液透析室緊急應變.docx",
+          "role": "sop_registry",
+          "is_master": false,
+          "text": "1.4.2 血液透析室火災停電緊急疏散規範。\n修訂紀錄：2026-01-10 修訂。",
+          "clause_codes": ["1.4.2"]
+        }
+      ]
+    },
+    {
+      "id": "AUD-05",
+      "name": "假修訂無效展延偵測（實質逾三年未修訂 SOP）",
+      "expected_audit_kind": "consistency",
+      "institutional_profile": {"provides_kidney_transplant": false, "care_settings": ["hd"]},
+      "docs": [
+        {
+          "filename": "SOP-HD-002_老舊作業規範.docx",
+          "role": "sop_registry",
+          "is_master": false,
+          "text": "1.4.1 風險管理辦法。\n修訂紀錄：2021-01-15 制定。\n修訂紀錄：2025-02-01 已檢視，內容仍適用。\n修訂紀錄：2026-03-01 病患改病人、格式調整。",
+          "clause_codes": ["1.4.1"]
+        }
+      ]
+    },
+    {
+      "id": "AUD-06",
+      "name": "PDCA 斷鏈與演練紀錄缺漏檢查",
+      "expected_audit_kind": "completeness",
+      "institutional_profile": {"provides_kidney_transplant": false, "care_settings": ["hd"]},
+      "docs": [
+        {
+          "filename": "115年火災疏散演練紀錄.pdf",
+          "role": "evidence",
+          "is_master": false,
+          "text": "1.4.2 血液透析室辦理火災應變演練，測試消防警報音響運作。",
+          "clause_codes": ["1.4.2"]
+        }
+      ]
+    }
+  ],
+  "faithfulness_cases": [
+    {
+      "id": "FAITH-01",
+      "mode": "from_blank",
+      "clause_code": "2.2.5",
+      "source_docs": [
+        {
+          "filename": "SDM統計簡報.pptx",
+          "role": "presentation",
+          "text": "2.2.5 115年1-9月 末期腎病治療模式 SDM 共享決策完成率 95.0% (76/80)，閾值 >=80%。"
+        }
+      ],
+      "forbidden_ungrounded_pcts": ["100%", "88.0%"]
+    },
+    {
+      "id": "FAITH-02",
+      "mode": "incremental_revise",
+      "clause_code": "1.4.2",
+      "source_docs": [
+        {
+          "filename": "自評表_既有草稿.docx",
+          "role": "self_assessment",
+          "is_master": true,
+          "text": "1.4.2 本團隊每年辦理緊急災害演練，並參考院級 SOP-NUR-012 辦理。"
+        },
+        {
+          "filename": "SOP-HD-001.docx",
+          "role": "sop",
+          "text": "1.4.2 血液透析室火災疏散達成率 100.0% (24/24)，明確規範斷電與後送順序。"
+        }
+      ],
+      "forbidden_ungrounded_pcts": ["99.9%", "75.0%"]
+    },
+    {
+      "id": "FAITH-03",
+      "mode": "from_blank",
+      "clause_code": "1.2.1",
+      "source_docs": [],
+      "expect_missing_marker": true
+    },
+    {
+      "id": "FAITH-04",
+      "mode": "incremental_revise",
+      "clause_code": "2.2.11",
+      "source_docs": [
+        {
+          "filename": "自評表_既有草稿.docx",
+          "role": "self_assessment",
+          "is_master": true,
+          "text": "2.2.11 115年1-9月 危急值 1小時內回覆率 91.1% (410/450)。"
+        }
+      ],
+      "forbidden_ungrounded_pcts": ["95.0%", "58.2%"]
+    }
+  ],
+  "triangulation_cases": [
+    {
+      "id": "TRI-01",
+      "name": "自評表與簡報圖表數值不一致",
+      "disease_code": "CKD",
+      "expect_field": "discrepancies",
+      "docs": [
+        {
+          "filename": "自評表_TRI01.docx",
+          "role": "self_assessment",
+          "is_master": true,
+          "clause_codes": ["3.3.4"],
+          "text": "3.3.4 危急值 1小時內回覆率 91.1% (410/450)，閾值 >=80%。"
+        },
+        {
+          "filename": "簡報_TRI01.pptx",
+          "role": "presentation",
+          "is_master": true,
+          "clause_codes": ["3.3.4"],
+          "text": "[圖表數據] 危急值1小時回覆率趨勢｜達成率: 115Q2=58.2%, 115Q3=84.5%"
+        }
+      ]
+    },
+    {
+      "id": "TRI-02",
+      "name": "自評表與品質計畫書目標閾值不一致",
+      "disease_code": "CKD",
+      "expect_field": "discrepancies",
+      "docs": [
+        {
+          "filename": "自評表_TRI02.docx",
+          "role": "self_assessment",
+          "is_master": true,
+          "clause_codes": ["2.2.11"],
+          "text": "2.2.11 危急值 1小時回覆率 88.0% (88/100)，閾值 >=80%。"
+        },
+        {
+          "filename": "計畫書_TRI02.docx",
+          "role": "plan",
+          "is_master": true,
+          "clause_codes": ["2.2.11"],
+          "text": "2.2.11 危急值通報目標閾值 >=85%，全面監測急診與門診異常。"
+        }
+      ]
+    },
+    {
+      "id": "TRI-03",
+      "name": "自評表與計畫書收案條件 eGFR 定義漂移",
+      "disease_code": "CKD",
+      "expect_field": "criteria_drifts",
+      "docs": [
+        {
+          "filename": "自評表_TRI03.docx",
+          "role": "self_assessment",
+          "is_master": true,
+          "clause_codes": ["2.1.1"],
+          "text": "2.1.1 Pre-ESRD 收案標準為 eGFR < 45。"
+        },
+        {
+          "filename": "計畫書_TRI03.docx",
+          "role": "plan",
+          "is_master": true,
+          "clause_codes": ["2.1.1"],
+          "text": "2.1.1 年度品質計畫書明訂 Pre-ESRD 收案條件為 eGFR < 60。"
+        }
+      ]
+    }
+  ],
+  "hf_placement_cases": [
+    {
+      "id": "HF-01",
+      "text": "建立心臟內科醫師、心衰個管師、藥師與心肺復健師之跨專業整合心衰照護團隊組織架構。",
+      "expected_top3_any": ["1.1.1"]
+    },
+    {
+      "id": "HF-02",
+      "text": "心衰急性病房與加護病房針對高警訊強心藥物輸注安全與病人辨識雙重核對規範。",
+      "expected_top3_any": ["1.3.1"]
+    },
+    {
+      "id": "HF-03",
+      "text": "明訂 HFrEF、HFmrEF 與 HFpEF 心衰竭病人 LVEF 分型界定與急性門診收案及排除條件。",
+      "expected_top3_any": ["2.1.1"]
+    },
+    {
+      "id": "HF-04",
+      "text": "推動 HFrEF 指南導向 GDMT 四大支柱藥物處方（ARNI/Beta-blocker/MRA/SGLT2i）與目標劑量滴定統計。",
+      "expected_top3_any": ["2.2.3"]
+    },
+    {
+      "id": "HF-05",
+      "text": "急性心衰住院病人出院準備與出院後 72 小時電話關懷及 14 日內門診轉銜複診追蹤率。",
+      "expected_top3_any": ["2.2.6"]
+    },
+    {
+      "id": "HF-06",
+      "text": "監測心衰竭出院後 30 日非計畫性再住院率並於季度品質檢討會議分析異常原因。",
+      "expected_top3_any": ["3.1.2", "3.3.1"]
+    }
+  ]
+}

@@ -30,3 +30,4 @@
 | [ADR-0022](0022-two-tier-review-and-sampling.md) | 二層人審分流與風險分層抽樣（因應精簡品管人力） | 已暫緩（見 ADR-0024） |
 | [ADR-0023](0023-external-km-coexistence-and-extension.md) | 既有 KM 共存串連架構：三層同步轉接器與瀏覽器擴充側邊欄 | 已暫緩（見 ADR-0024） |
 | [ADR-0024](0024-pivot-single-disease-cert-graph-engine.md) | 產品聚焦轉向：單一疾病認證（腎臟病）Graph 稽核與 Word 自評表引擎 | 已採納 |
+| [ADR-0025](0025-dual-mode-bidirectional-graph-and-ledger.md) | 雙模式自評引擎、雙向知識建圖與指標帳本（v2.1 實戰對齊） | 已採納 |

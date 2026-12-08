@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - claude/great-tesla-w2819e
   pull_request:
     branches:
       - main
@@ -52,6 +53,18 @@ jobs:
           echo ">> db/tests/smoke.sql"
           psql -h 127.0.0.1 -p 5432 -U km -d km -v ON_ERROR_STOP=1 -f db/tests/smoke.sql
 
+      - name: Set up Python for DB integration test
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run PostgreSQL integration test
+        env:
+          AIKM_TEST_DATABASE_URL: postgresql://km:km_ci_only@127.0.0.1:5432/km
+        run: |
+          pip install -e ".[dev]"
+          pytest -q tests/test_pg_integration.py
+
   eval-and-docs-check:
     name: Eval scorer & SRS validation
     runs-on: ubuntu-latest
@@ -64,10 +77,17 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run BOOT-02 eval scorer
+      - name: Install package and run Sprint 1 pytest suite
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          pytest -q
+
+      - name: Run BOOT-02 & CKD v2.1 Golden eval scorers
         run: |
           python3 eval/boot02-extraction/score.py eval/boot02-extraction/runs/2026-11-03-large-v1
           python3 eval/boot02-extraction/score.py eval/boot02-extraction/runs/2026-11-03-small-v1
+          python eval/ckd-v2-golden/evaluate.py --assert-thresholds
 
       - name: Validate requirements.md IDs and stages
         run: |
@@ -144,14 +164,15 @@ jobs:
           print("v2 By stage:", dict(Counter(r[3] for r in rows)))
           print("v2 By priority:", dict(Counter(r[2] for r in rows)))
 
-          ckd_yaml = Path("domain_packs/healthcare/ckd-cert/framework.example.yaml").read_text(encoding="utf-8")
-          for forbidden in ("\n        body_text:", "\n      body_text:", "\n  body_text:"):
-              if forbidden in ckd_yaml:
-                  print("ERROR: Copyright guard failed: body_text found in CKD summary pack")
-                  sys.exit(1)
-          for required in ("text_policy: summary", "chapters:", "standards:", "criteria_guide:"):
-              if required not in ckd_yaml:
-                  print(f"ERROR: Missing required key in CKD YAML: {required}")
-                  sys.exit(1)
-          print("CKD domain pack copyright & structure check PASSED.")
+          for pack_yaml in sorted(Path("domain_packs/healthcare").glob("*/framework.example.yaml")):
+              pack_text = pack_yaml.read_text(encoding="utf-8")
+              for forbidden in ("\n        body_text:", "\n      body_text:", "\n  body_text:"):
+                  if forbidden in pack_text:
+                      print(f"ERROR: Copyright guard failed: body_text found in {pack_yaml}")
+                      sys.exit(1)
+              for required in ("text_policy: summary", "chapters:", "standards:", "criteria_guide:"):
+                  if required not in pack_text:
+                      print(f"ERROR: Missing required key in {pack_yaml}: {required}")
+                      sys.exit(1)
+              print(f"Domain pack copyright & structure check PASSED: {pack_yaml}")
           EOF

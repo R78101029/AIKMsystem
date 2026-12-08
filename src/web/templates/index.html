@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIKMsystem · 疾病認證雙向 Graph 稽核與自評表引擎</title>
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d5e0ea;
+      --text: #16222d;
+      --muted: #5a6b7b;
+      --primary: #1b5b87;
+      --primary-hover: #144668;
+      --primary-soft: #e6f0f8;
+      --ok: #1d7a46;
+      --ok-soft: #e6f5ec;
+      --warn: #a16207;
+      --warn-soft: #fef5e2;
+      --bad: #b91c1c;
+      --bad-soft: #feecec;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] {
+      --bg: #0f1720;
+      --surface: #17222e;
+      --surface-alt: #121b25;
+      --border: #2a3a4a;
+      --text: #e6edf4;
+      --muted: #93a4b5;
+      --primary: #3b8cc4;
+      --primary-hover: #539fd4;
+      --primary-soft: rgba(59, 140, 196, 0.16);
+      --ok: #3fb978;
+      --ok-soft: rgba(63, 185, 120, 0.15);
+      --warn: #e3b341;
+      --warn-soft: rgba(227, 179, 65, 0.15);
+      --bad: #ef6b6b;
+      --bad-soft: rgba(239, 107, 107, 0.15);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 1360px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted);
+    }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+    .pill-bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+    .pill-info { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    select, input, textarea {
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 13px; font-family: inherit;
+    }
+    button, .btn {
+      cursor: pointer; border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    button:hover, .btn:hover { background: var(--surface-alt); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+    .container { max-width: 1360px; margin: 16px auto 48px; padding: 0 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 2px; }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border);
+      margin-bottom: 16px; padding-bottom: 8px;
+    }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent; padding: 7px 14px;
+      border-radius: 6px; font-weight: 600; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: var(--surface-alt); font-weight: 600; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: var(--primary-soft); }
+
+    .light-dot {
+      display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center;
+      border-radius: 4px; font-size: 11px; font-weight: 700;
+    }
+    .light-green { background: var(--ok-soft); color: var(--ok); }
+    .light-yellow { background: var(--warn-soft); color: var(--warn); }
+    .light-red { background: var(--bad-soft); color: var(--bad); }
+    .light-na { background: var(--surface-alt); color: var(--muted); opacity: 0.55; }
+
+    .split-editor { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 980px) { .split-editor { grid-template-columns: 1fr; } }
+    .cite-chip {
+      display: inline-block; margin: 2px 4px 2px 0; padding: 3px 8px; border-radius: 5px;
+      background: var(--primary-soft); color: var(--primary); font-size: 12px; cursor: pointer; border: 1px solid transparent;
+    }
+    .cite-chip:hover { border-color: var(--primary); }
+    .quote-box {
+      padding: 10px 12px; border-radius: 6px; border-left: 3px solid var(--primary);
+      background: var(--surface-alt); margin-bottom: 8px;
+    }
+    .quote-box.hl { outline: 2px solid var(--warn); background: var(--warn-soft); }
+
+    #toast {
+      position: fixed; bottom: 18px; right: 18px; z-index: 60;
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); display: none; max-width: 420px;
+    }
+    svg text { font-family: "Noto Sans TC", sans-serif; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>AIKMsystem · 疾病認證雙向 Graph 稽核與自評引擎</h1>
+        <span class="pill pill-info">{{ domain_packs|length }} 大疾病包（{{ domain_pack.code }} 等）</span>
+        <span class="pill">ADR-0003: {{ domain_pack.text_policy }}</span>
+      </div>
+      <div class="toolbar">
+        <select id="project-select" onchange="selectProject(this.value)"></select>
+        <button class="btn-primary" onclick="bootstrapDemo('ckd')">⚡ 一鍵載入 CKD 示範</button>
+        <button class="btn-primary" onclick="bootstrapDemo('hf')">❤️ 一鍵載入 HF 心衰示範</button>
+        <button onclick="openRoiModal()">💼 商業 ROI ＆ 方案</button>
+        <button onclick="toggleTheme()">🌓 主題</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 頂部客觀準備度與商業價值 KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">客觀準備度（Readiness）</div>
+        <div class="kpi-val num" id="kpi-readiness">--%</div>
+        <div id="kpi-readiness-light" class="pill" style="margin-top:4px;">尚無專案</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">跨條文／算術嚴重矛盾</div>
+        <div class="kpi-val num" id="kpi-critical">0</div>
+        <div class="kpi-label">預先攔截委員打臉點</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">跨單位懸空缺件</div>
+        <div class="kpi-val num" id="kpi-missing">0</div>
+        <div class="kpi-label">SOP／會議／演練待索取</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">預評 MVE 待閉環</div>
+        <div class="kpi-val num" id="kpi-mve">0</div>
+        <div class="kpi-label">驗證後自動連動草稿更新</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">預估節省臨床工時（ROI）</div>
+        <div class="kpi-val num" id="kpi-hours">0.0 hr</div>
+        <div class="kpi-label" id="kpi-pii">已遮蔽個資 0 筆</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('ingest', this)">① 建案與雙模式上傳</button>
+      <button class="tab-btn" onclick="switchTab('matrix', this)">② 全景矩陣 ＆ Ego Graph</button>
+      <button class="tab-btn" onclick="switchTab('placeholders', this)">③ 跨單位缺件索取清單</button>
+      <button class="tab-btn" onclick="switchTab('audit', this)">④ 深度稽核與指標帳本</button>
+      <button class="tab-btn" onclick="switchTab('mve', this)">⑤ 預評缺失 MVE 閉環</button>
+      <button class="tab-btn" onclick="switchTab('editor', this)">⑥ 並排自評修訂 ＆ 專卷匯出</button>
+      <button class="tab-btn" onclick="switchTab('triangulation', this)">⑦ 跨主檔三方校對 ＆ 截圖溯源</button>
+      <button class="tab-btn" onclick="switchTab('tracer', this)">⑧ 委員 Tracer 追問 ＆ 團隊稽核</button>
+    </div>
+
+    <!-- Tab 1: 建案與上傳 -->
+    <div id="tab-ingest" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>建立新疾病認證工作區</h2>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label>專案代碼</label><br/>
+              <input id="new-proj-code" style="width:100%" value="CKD-2026-01" />
+            </div>
+            <div>
+              <label>統一統計截止點（Data Cutoff）</label><br/>
+              <input id="new-proj-cutoff" style="width:100%" value="115年1-9月" />
+            </div>
+          </div>
+          <div style="margin-top:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label>專案名稱</label><br/>
+              <input id="new-proj-name" style="width:100%" value="2026 疾病照護品質認證工作區" />
+            </div>
+            <div>
+              <label>疾病認證領域套件（CERT-03）</label><br/>
+              <select id="new-proj-disease" style="width:100%">
+                {% for pk in domain_packs %}
+                <option value="{{ pk.code }}">{{ pk.code }} · {{ pk.name }} ({{ pk.standards|length }}條)</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+            <label><input type="checkbox" id="new-proj-transplant" /> 本院提供腎臟移植手術</label>
+            <label>每條頁數上限：<input type="number" id="new-proj-pagelimit" value="2" min="1" max="10" style="width:60px" /> 頁</label>
+            <button class="btn-primary" onclick="createProject()">＋ 建立工作區</button>
+          </div>
+
+          <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);" />
+          <h2>雙模式文件上傳（自動去識別＋SSOT 零差異偵測）</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+            <select id="upload-role">
+              <option value="self_assessment">既有或空白自評表（.docx）</option>
+              <option value="evidence">佐證文件（SOP / 會議 / 指標 / 圖片原檔 .png/.jpg）</option>
+              <option value="plan">疾病照護品質計畫書（.docx）</option>
+              <option value="presentation">認證簡報（.pptx）</option>
+            </select>
+            <label><input type="checkbox" id="upload-master" checked /> 鎖定為現行主檔（SSOT）</label>
+          </div>
+          <input type="file" id="upload-files" multiple />
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" onclick="uploadFiles()">⬆ 上傳並解析</button>
+            <button class="btn-ok" onclick="runGraphAndAudit()">🧠 一鍵雙向建圖 ＋ 深度稽核</button>
+          </div>
+          <div id="upload-feedback" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>專案已收錄文件（SSOT ＆ 定性摘要）</h2>
+          <table>
+            <thead>
+              <tr><th>檔名</th><th>角色 / PDCA</th><th>條款 / 遮蔽 / 註解</th></tr>
+            </thead>
+            <tbody id="artifact-tbody">
+              <tr><td colspan="3" style="color:var(--muted)">請先建立專案或點擊上方「⚡ 一鍵載入 CKD 實戰示範」。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: 39 條矩陣 & Ego Graph -->
+    <div id="tab-matrix" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h2 style="margin:0;">39 條基準 × P / D / C / A 全景覆蓋矩陣</h2>
+            <span class="pill">點擊任一列查看 Ego Graph 與原文出處</span>
+          </div>
+          <div style="max-height:580px; overflow:auto;">
+            <table>
+              <thead>
+                <tr><th>條號</th><th>標題</th><th>P</th><th>D</th><th>C</th><th>A</th><th>缺件/發現</th></tr>
+              </thead>
+              <tbody id="matrix-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 id="ego-title">局部焦點圖（Ego Graph）</h2>
+          <svg id="ego-svg" viewBox="0 0 540 270" style="width:100%; border:1px solid var(--border); border-radius:6px; background:var(--surface-alt);"></svg>
+          <div style="margin-top:10px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select id="manual-art-select" style="max-width:220px;"></select>
+            <button class="btn-sm" onclick="addManualPlacement()">＋ 手動關聯至本條款</button>
+          </div>
+          <div id="ego-edges" style="margin-top:12px; max-height:260px; overflow:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: 跨單位缺件索取清單 -->
+    <div id="tab-placeholders" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">雙向建圖：懸空引用 ＆ 跨單位佐證索取清單（GRP-06）</h2>
+          <a id="btn-export-ph-csv" class="btn btn-primary btn-sm" href="#" target="_blank">⬇ 匯出索取清冊 CSV</a>
+        </div>
+        <table>
+          <thead>
+            <tr><th>推論權責單位</th><th>類型</th><th>引用編號或日期</th><th>受影響條款</th><th>狀態（上傳補件後自動消解）</th></tr>
+          </thead>
+          <tbody id="ph-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 4: 深度稽核與指標帳本 -->
+    <div id="tab-audit" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">跨條文矛盾、算術錯誤、機構邊界與場域對稱性稽核發現</h2>
+          <button class="btn-primary btn-sm" onclick="runAuditOnly()">🔍 重新執行深度稽核</button>
+        </div>
+        <div id="findings-list"></div>
+      </div>
+      <div class="card">
+        <h2>標準事實與指標帳本（Canonical Fact & Metric Ledger）</h2>
+        <table>
+          <thead>
+            <tr><th>條款</th><th>標準指標 Key</th><th>分子 / 分母</th><th>數值</th><th>閾值</th><th>期間</th><th>算術驗算</th></tr>
+          </thead>
+          <tbody id="metrics-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 5: 預評缺失 MVE 閉環 -->
+    <div id="tab-mve" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>新增前次認證或預評委員意見（MVE 建檔）</h2>
+          <div style="display:grid; gap:8px;">
+            <select id="mve-source">
+              <option value="presurvey">本輪預評委員缺失</option>
+              <option value="previous_cert">前次認證建議事項</option>
+            </select>
+            <input id="mve-clauses" placeholder="受影響條款（逗號分隔，如 1.4.2, 2.2.12）" value="1.4.2" />
+            <input id="mve-summary" placeholder="缺失摘要" />
+            <input id="mve-spec" placeholder="最短可交物（MVE 規格，例如：簽到＋檢討照片 PDF 1 份）" />
+            <button class="btn-primary" onclick="createMveFinding()">＋ 建立 MVE 追蹤</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>MVE 改善驗證閉環看板（驗證後自動連動自評草稿）</h2>
+          <div id="mve-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 6: 並排自評編輯器與專卷匯出 -->
+    <div id="tab-editor" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="editor-clause-select" onchange="loadClauseDraft(this.value)"></select>
+            <button class="btn-primary btn-sm" onclick="compileCurrentClause()">✨ AI 零幻覺編譯 / 修訂本條</button>
+            <button class="btn-sm" onclick="compileAllClauses()">⚡ 批次編譯已覆蓋條款</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a id="dl-docx" class="btn btn-sm" href="#">⬇ 乾淨完稿 .docx</a>
+            <a id="dl-clause-pdf" class="btn btn-sm" href="#">⬇ 單條佐證專卷 .pdf</a>
+            <a id="dl-zip" class="btn btn-primary btn-sm" href="#">📦 一鍵查證總包 .zip</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-editor">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h2 style="margin:0;">左側：自評編輯與 ≤ 2 頁物理閘門</h2>
+            <span id="editor-page-badge" class="pill">-- / 2 頁</span>
+          </div>
+          <div id="editor-resync-banner" class="pill pill-warn" style="display:none; margin-bottom:8px;">
+            ⚠ 本條對應 MVE 佐證已驗證通過，建議點擊「AI 編譯／修訂」同步最新改善成果！
+          </div>
+          <textarea id="editor-textarea" rows="16" style="width:100%; line-height:1.65;"></textarea>
+          <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+            <select id="editor-human-status">
+              <option value="in_review">審閱中（in_review）</option>
+              <option value="approved">定稿核准（approved）</option>
+              <option value="draft">草稿（draft）</option>
+            </select>
+            <button class="btn-ok" onclick="saveManualDraft()">💾 儲存並重測物理頁數</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>右側：原文出處對照預覽（點擊標籤高亮原檔切段）</h2>
+          <div id="editor-cite-chips" style="margin-bottom:10px;"></div>
+          <div id="editor-source-preview" style="max-height:400px; overflow:auto;">
+            <p style="color:var(--muted)">請先選擇條款或點擊左側編譯按鈕。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 7: 跨主檔三方校對 & 內嵌截圖溯源 (GAUD-06 + ING-05) -->
+    <div id="tab-triangulation" class="panel">
+      <div class="card">
+        <h2>跨主檔三方交叉校對：自評表 × 品質計畫書 × 成果簡報圖表（GAUD-06）</h2>
+        <div id="tri-alerts" style="margin-bottom:10px;"></div>
+        <table>
+          <thead>
+            <tr><th>標準指標 Key</th><th>現行自評表（.docx）</th><th>品質計畫書（Plan）</th><th>成果簡報（.pptx 圖表）</th><th>狀態</th></tr>
+          </thead>
+          <tbody id="tri-tbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>內嵌截圖與圖表原檔 SHA-256 密碼學溯源檢查（ING-05）</h2>
+        <table>
+          <thead>
+            <tr><th>來源文件</th><th>條款</th><th>媒體路徑 / 說明</th><th>SHA-256 前綴</th><th>綁定狀態</th><th>操作</th></tr>
+          </thead>
+          <tbody id="media-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 8: 模擬委員 Tracer 壓力測試 & 團隊稽核 (GAUD-04 + CERT-04 + NFRV-02) -->
+    <div id="tab-tracer" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h2 style="margin:0;">模擬評鑑委員 Tracer 實地追蹤追問壓力測試（GAUD-04）</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="tracer-role-filter" onchange="renderTracer()">
+              <option value="all">全部受訪角色</option>
+              <option value="physician">主責醫師（physician）</option>
+              <option value="case_manager">個管師（case_manager）</option>
+              <option value="nurse">護理師（nurse）</option>
+              <option value="pharmacist_dietitian">藥師／營養師（pharmacist_dietitian）</option>
+              <option value="qc">品管專員（qc）</option>
+            </select>
+            <button class="btn-primary btn-sm" onclick="regenerateTracer()">🎯 重新生成壓力測試題</button>
+          </div>
+        </div>
+        <div id="tracer-list"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>專科認證團隊成員與角色（CERT-04）</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+            <input id="mem-name" placeholder="姓名（模擬職稱）" style="flex:1;" />
+            <input id="mem-email" placeholder="院內模擬信箱" style="flex:1;" />
+            <select id="mem-role">
+              <option value="physician">醫師（physician）</option>
+              <option value="case_manager">個管師（case_manager）</option>
+              <option value="qc">品管（qc）</option>
+              <option value="admin">管理員（admin）</option>
+            </select>
+            <button class="btn-primary btn-sm" onclick="addProjectMember()">＋ 加入</button>
+          </div>
+          <table>
+            <thead><tr><th>成員</th><th>信箱</th><th>角色</th></tr></thead>
+            <tbody id="members-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>不可竄改操作稽核軌跡（Audit Log · NFRV-02）</h2>
+          <div style="max-height:280px; overflow:auto;">
+            <table>
+              <thead><tr><th>操作者</th><th>動作</th><th>對象</th><th>時間</th></tr></thead>
+              <tbody id="auditlog-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROI 與商業授權檢視對話框 -->
+  <div id="roi-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:50; align-items:center; justify-content:center;">
+    <div class="card" style="max-width:740px; width:92%; max-height:85vh; overflow:auto; margin:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">商業授權方案與臨床 ROI 實證價值</h2>
+        <button onclick="document.getElementById('roi-modal').style.display='none'">✕</button>
+      </div>
+      <div id="roi-modal-body" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+<script>
+const STATE = {
+  projectId: null,
+  projectData: null,
+  matrixData: null,
+  auditData: null,
+  triData: null,
+  mediaData: [],
+  tracerData: [],
+  membersData: [],
+  auditLogsData: [],
+  placeholders: [],
+  drafts: [],
+  selectedClause: "1.4.2",
+  standards: [
+    {% for s in domain_pack.standards %}
+    { code: "{{ s.code }}", title: "{{ s.title }}" },
+    {% endfor %}
+  ]
+};
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => { el.style.display = "none"; }, 3800);
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  if (btn) btn.classList.add("active");
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(err.detail || res.statusText);
+  }
+  const ct = res.headers.get("content-type") || "";
+  return ct.includes("application/json") ? res.json() : res;
+}
+
+async function refreshProjectList(autoSelectId = null) {
+  const list = await api("/api/v1/projects");
+  const sel = document.getElementById("project-select");
+  sel.innerHTML = list.length
+    ? list.map(p => `<option value="${p.project_id}">${p.code} · ${p.name} (${p.artifacts_count} 檔)</option>`).join("")
+    : `<option value="">（尚無專案，請建立或載入示範）</option>`;
+  const target = autoSelectId || STATE.projectId || (list[0] && list[0].project_id);
+  if (target) {
+    sel.value = target;
+    await selectProject(target);
+  }
+}
+
+async function selectProject(pid) {
+  if (!pid) return;
+  STATE.projectId = pid;
+  const [proj, matrix, phs, audit, drafts, tri, media, tracer, members, logs] = await Promise.all([
+    api(`/api/v1/projects/${pid}`),
+    api(`/api/v1/projects/${pid}/graph/matrix`),
+    api(`/api/v1/projects/${pid}/placeholders`),
+    api(`/api/v1/projects/${pid}/audit`),
+    api(`/api/v1/projects/${pid}/drafts`),
+    api(`/api/v1/projects/${pid}/triangulation`),
+    api(`/api/v1/projects/${pid}/media`),
+    api(`/api/v1/projects/${pid}/tracer`),
+    api(`/api/v1/projects/${pid}/members`),
+    api(`/api/v1/projects/${pid}/audit-logs`),
+  ]);
+  STATE.projectData = proj;
+  STATE.matrixData = matrix;
+  STATE.placeholders = phs.placeholders;
+  STATE.auditData = audit;
+  STATE.drafts = drafts.drafts;
+  STATE.triData = tri;
+  STATE.mediaData = media.media || [];
+  STATE.tracerData = tracer.questions || [];
+  STATE.membersData = members.members || [];
+  STATE.auditLogsData = logs.logs || [];
+
+  // 依目前專案疾病套件動態重整條款下拉選單
+  STATE.standards = (matrix.rows || []).map(r => ({ code: r.code, title: r.title }));
+  document.getElementById("editor-clause-select").innerHTML = STATE.standards
+    .map(s => `<option value="${s.code}">${s.code} ${s.title}</option>`).join("");
+  if (STATE.standards.length && !STATE.standards.some(s => s.code === STATE.selectedClause)) {
+    STATE.selectedClause = STATE.standards[0].code;
+  }
+
+  renderAll();
+}
+
+function renderAll() {
+  const p = STATE.projectData;
+  if (!p) return;
+  const roi = p.roi;
+  document.getElementById("kpi-readiness").textContent = `${roi.readiness_score}%`;
+  const lightEl = document.getElementById("kpi-readiness-light");
+  lightEl.textContent = `必評確認 ${roi.mandatory_accepted}/${roi.mandatory_total}`;
+  lightEl.className = "pill " + (roi.readiness_light === "green" ? "pill-ok" : roi.readiness_light === "yellow" ? "pill-warn" : "pill-bad");
+  document.getElementById("kpi-critical").textContent = roi.open_critical_findings;
+  document.getElementById("kpi-missing").textContent = roi.missing_placeholders;
+  document.getElementById("kpi-mve").textContent = roi.pending_mve_actions;
+  document.getElementById("kpi-hours").textContent = `${roi.roi_metrics.estimated_hours_saved} hr`;
+  document.getElementById("kpi-pii").textContent = `已遮蔽個資 ${roi.roi_metrics.pii_protected_count} 筆`;
+
+  // 下載連結
+  document.getElementById("btn-export-ph-csv").href = `/api/v1/projects/${p.project_id}/placeholders/export.csv`;
+  document.getElementById("dl-docx").href = `/api/v1/projects/${p.project_id}/export/self-assessment.docx`;
+  document.getElementById("dl-zip").href = `/api/v1/projects/${p.project_id}/export/package.zip`;
+
+  // 文件清單
+  const artTbody = document.getElementById("artifact-tbody");
+  artTbody.innerHTML = p.artifacts.length ? p.artifacts.map(a => `
+    <tr>
+      <td><strong>${a.filename}</strong>${a.is_active_master ? ' <span class="pill pill-info">SSOT</span>' : ''}</td>
+      <td>${a.deliverable_role}${a.pdca_role ? ` · <span class="pill">${a.pdca_role}</span>` : ''}</td>
+      <td>條款:${a.detected_clauses.length} · 遮蔽:${a.total_pii_masked} · 註解:${a.docx_comments_count}</td>
+    </tr>`).join("") : `<tr><td colspan="3">尚無文件</td></tr>`;
+
+  // 手動關聯下拉
+  document.getElementById("manual-art-select").innerHTML = p.artifacts
+    .filter(a => a.deliverable_role !== "self_assessment")
+    .map(a => `<option value="${a.artifact_id}">${a.filename}</option>`).join("");
+
+  // 覆蓋矩陣
+  const mBody = document.getElementById("matrix-tbody");
+  mBody.innerHTML = STATE.matrixData.rows.map(r => {
+    const dot = (c) => `<span class="light-dot light-${r.pdca[c].light}">${r.pdca[c].light === 'na' ? '-' : c}</span>`;
+    return `<tr class="clickable" onclick="loadEgoGraph('${r.code}')">
+      <td class="num"><strong>${r.code}</strong></td>
+      <td>${r.title}${r.needs_resync_from_mve ? ' <span class="pill pill-warn">MVE待同步</span>' : ''}</td>
+      <td>${dot('P')}</td><td>${dot('D')}</td><td>${dot('C')}</td><td>${dot('A')}</td>
+      <td class="num">${r.missing_placeholders_count} / ${r.open_findings_count}</td>
+    </tr>`;
+  }).join("");
+
+  // 佔位缺件
+  document.getElementById("ph-tbody").innerHTML = STATE.placeholders.length ? STATE.placeholders.map(ph => `
+    <tr>
+      <td><strong>${ph.inferred_owner_unit}</strong></td>
+      <td>${ph.ref_kind}</td>
+      <td class="num">${ph.ref_key}</td>
+      <td class="num">${ph.referenced_requirement_codes.join(", ") || "-"}</td>
+      <td><span class="pill ${ph.status === 'resolved' ? 'pill-ok' : 'pill-bad'}">${ph.status === 'resolved' ? '✔ 已自動消解' : '待索取'}</span></td>
+    </tr>`).join("") : `<tr><td colspan="5">尚無懸空引用缺件</td></tr>`;
+
+  // 稽核發現與帳本
+  const fList = document.getElementById("findings-list");
+  fList.innerHTML = STATE.auditData.findings.length ? STATE.auditData.findings.map(f => `
+    <div class="quote-box">
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <strong>${f.find_summary}</strong>
+        <span class="pill ${f.grade === 'critical' ? 'pill-bad' : f.grade === 'major' ? 'pill-warn' : 'pill-info'}">${f.grade} · ${f.kind}</span>
+      </div>
+      <div style="color:var(--muted); margin-top:4px;">${f.explanation}</div>
+    </div>`).join("") : `<p style="color:var(--muted)">尚未發現異常項目。</p>`;
+
+  document.getElementById("metrics-tbody").innerHTML = STATE.auditData.metrics.map(m => `
+    <tr>
+      <td class="num">${m.requirement_code || "全文"}</td>
+      <td class="num">${m.metric_key}</td>
+      <td class="num">${m.numerator ?? "-"} / ${m.denominator ?? "-"}</td>
+      <td class="num">${m.value_text || m.value_numeric || "-"}</td>
+      <td class="num">${m.threshold_text || "-"}</td>
+      <td>${m.period_label || "-"}</td>
+      <td>${m.arithmetic_valid === false ? '<span class="pill pill-bad">算術異常</span>' : '<span class="pill pill-ok">正常</span>'}</td>
+    </tr>`).join("");
+
+  // MVE 看板
+  const artOpts = p.artifacts.map(a => `<option value="${a.artifact_version_id}">${a.filename}</option>`).join("");
+  document.getElementById("mve-list").innerHTML = STATE.auditData.actions.length ? STATE.auditData.actions.map(ac => `
+    <div class="quote-box">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${ac.title}</strong>
+        <span class="pill ${ac.status === 'verified' ? 'pill-ok' : 'pill-warn'}">${ac.status}</span>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin:4px 0;">MVE 規格：${ac.mve_spec}｜負責：${ac.owner_name}</div>
+      ${ac.status !== 'verified' ? `
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <select id="mve-art-${ac.action_id}" style="flex:1;">${artOpts}</select>
+          <button class="btn-ok btn-sm" onclick="verifyMve('${ac.action_id}')">✔ 驗證結案</button>
+        </div>` : `<div class="pill pill-info">草稿連動狀態：${ac.sync_draft_status}</div>`}
+    </div>`).join("") : `<p style="color:var(--muted)">尚無預評 MVE 待辦。</p>`;
+
+  loadEgoGraph(STATE.selectedClause);
+  loadClauseDraft(STATE.selectedClause);
+  renderTriangulationAndMedia();
+  renderTracer();
+  renderMembersAndLogs();
+}
+
+function renderTriangulationAndMedia() {
+  const p = STATE.projectData;
+  const tri = STATE.triData;
+  if (!p || !tri) return;
+
+  const alerts = [
+    ...(tri.discrepancies || []).map(d => `<div class="quote-box"><strong>⚠ ${d.summary}</strong></div>`),
+    ...(tri.criteria_drifts || []).map(c => `<div class="quote-box"><strong>📏 ${c.summary}</strong></div>`),
+    ...(tri.coverage_gaps || []).map(g => `<div class="quote-box"><strong>📌 ${g.summary}</strong></div>`),
+  ];
+  document.getElementById("tri-alerts").innerHTML = alerts.join("") || `<span class="pill pill-ok">三大交付主檔目前數值與收案口徑一致</span>`;
+
+  const fmtCell = (c) => c ? `<strong class="num">${c.value || '-'}</strong>${c.threshold ? ` <span class="pill">${c.threshold}</span>` : ''}<div style="font-size:11px;color:var(--muted)">${c.period || ''}</div>` : `<span style="color:var(--muted)">—</span>`;
+  document.getElementById("tri-tbody").innerHTML = (tri.metrics_matrix || []).length ? tri.metrics_matrix.map(r => `
+    <tr>
+      <td class="num"><strong>${r.metric_key}</strong></td>
+      <td>${fmtCell(r.self_assessment)}</td>
+      <td>${fmtCell(r.plan)}</td>
+      <td>${fmtCell(r.presentation)}</td>
+      <td><span class="pill ${r.status === 'conflict' ? 'pill-bad' : r.status === 'aligned' ? 'pill-ok' : 'pill-info'}">${r.status}${r.conflict_reason ? '：' + r.conflict_reason : ''}</span></td>
+    </tr>`).join("") : `<tr><td colspan="5">尚無可跨檔比對指標</td></tr>`;
+
+  const evOpts = p.artifacts.map(a => `<option value="${a.artifact_id}">${a.filename}</option>`).join("");
+  document.getElementById("media-tbody").innerHTML = STATE.mediaData.length ? STATE.mediaData.map(m => `
+    <tr>
+      <td>${m.filename} <span class="pill">${m.deliverable_role}</span></td>
+      <td class="num">${m.clause_code || '-'}</td>
+      <td>${m.caption_text || m.media_path}</td>
+      <td class="num">${(m.media_sha256 || '').slice(0, 12)}…</td>
+      <td><span class="pill ${m.binding_status === 'unbound_orphan' ? 'pill-bad' : 'pill-ok'}">${m.binding_status}</span>${m.source_filename ? `<div style="font-size:11px;color:var(--muted)">→ ${m.source_filename}</div>` : ''}</td>
+      <td>
+        ${m.binding_status === 'unbound_orphan' ? `
+          <div style="display:flex; gap:4px;">
+            <select id="bind-src-${m.media_id}" style="max-width:150px;">${evOpts}</select>
+            <button class="btn-ok btn-sm" onclick="bindMedia('${m.media_id}', false)">綁定</button>
+            <button class="btn-sm" onclick="bindMedia('${m.media_id}', true)">豁免</button>
+          </div>` : '已溯源'}
+      </td>
+    </tr>`).join("") : `<tr><td colspan="6">尚無內嵌圖片或影像物件</td></tr>`;
+}
+
+function renderTracer() {
+  const role = document.getElementById("tracer-role-filter").value;
+  const qs = (STATE.tracerData || []).filter(q => role === "all" || q.target_role === role);
+  document.getElementById("tracer-list").innerHTML = qs.length ? qs.map(q => `
+    <div class="quote-box">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <strong>${q.journey_stage}</strong>
+        <span><span class="pill pill-info">${q.target_role}</span> <span class="pill">${(q.clause_codes || []).join(', ')}</span></span>
+      </div>
+      <div style="font-size:12px; color:var(--warn); margin:4px 0;">觸發弱點：${q.weakness_trigger}</div>
+      <div style="margin:6px 0;"><strong>委員追問：</strong>${q.question_text}</div>
+      <div style="font-size:12px; color:var(--muted);">期待查核證據：${q.expected_evidence}<br/>預先備戰建議：${q.remediation_tip}</div>
+    </div>`).join("") : `<p style="color:var(--muted)">尚無對應角色之 Tracer 模擬題，請點擊「🎯 重新生成壓力測試題」。</p>`;
+}
+
+function renderMembersAndLogs() {
+  document.getElementById("members-tbody").innerHTML = STATE.membersData.length ? STATE.membersData.map(m => `
+    <tr><td><strong>${m.display_name}</strong></td><td>${m.email}</td><td><span class="pill pill-info">${m.project_role}</span></td></tr>
+  `).join("") : `<tr><td colspan="3">尚無團隊成員</td></tr>`;
+
+  document.getElementById("auditlog-tbody").innerHTML = STATE.auditLogsData.length ? STATE.auditLogsData.map(l => `
+    <tr><td>${l.actor_name}</td><td class="num">${l.action}</td><td>${l.entity_type}</td><td class="num">${(l.at || '').slice(0, 19)}</td></tr>
+  `).join("") : `<tr><td colspan="4">尚無稽核軌跡</td></tr>`;
+}
+
+async function bindMedia(mediaId, exempt) {
+  const srcId = exempt ? null : document.getElementById(`bind-src-${mediaId}`).value;
+  await api(`/api/v1/projects/${STATE.projectId}/media/${mediaId}/bind`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ source_artifact_id: srcId, exempt }),
+  });
+  await selectProject(STATE.projectId);
+  toast(exempt ? "已標記為裝飾圖片豁免" : "已完成原檔密碼學綁定！");
+}
+
+async function regenerateTracer() {
+  if (!STATE.projectId) return;
+  await api(`/api/v1/projects/${STATE.projectId}/tracer/generate`, { method: "POST" });
+  await selectProject(STATE.projectId);
+  toast("已依目前圖譜弱點重新生成委員 Tracer 壓力測試題！");
+}
+
+async function addProjectMember() {
+  if (!STATE.projectId) return;
+  await api(`/api/v1/projects/${STATE.projectId}/members`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      display_name: document.getElementById("mem-name").value,
+      email: document.getElementById("mem-email").value,
+      project_role: document.getElementById("mem-role").value,
+    }),
+  });
+  await selectProject(STATE.projectId);
+  toast("已新增團隊成員並寫入不可竄改稽核軌跡！");
+}
+
+async function loadEgoGraph(code) {
+  if (!STATE.projectId) return;
+  STATE.selectedClause = code;
+  const data = await api(`/api/v1/projects/${STATE.projectId}/graph/ego/${code}`);
+  document.getElementById("ego-title").textContent = `局部焦點圖：${code}`;
+
+  const svg = document.getElementById("ego-svg");
+  const arts = data.nodes.filter(n => n.kind === "artifact");
+  const phs = data.nodes.filter(n => n.kind === "placeholder");
+  let elems = `<rect x="200" y="108" width="140" height="44" rx="8" fill="#1b5b87" />
+               <text x="270" y="135" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">${code}</text>`;
+  arts.forEach((n, idx) => {
+    const y = 30 + idx * 55;
+    elems += `<line x1="150" y1="${y + 18}" x2="200" y2="130" stroke="#64748b" stroke-width="1.5" />
+              <rect x="12" y="${y}" width="140" height="36" rx="6" fill="#ffffff" stroke="#1b5b87" />
+              <text x="82" y="${y + 22}" fill="#16222d" font-size="11" text-anchor="middle">[${n.pdca_role}] ${n.label.slice(0, 13)}</text>`;
+  });
+  phs.forEach((n, idx) => {
+    const y = 40 + idx * 58;
+    const stroke = n.status === "resolved" ? "#1d7a46" : "#b91c1c";
+    elems += `<line x1="340" y1="130" x2="388" y2="${y + 18}" stroke="${stroke}" stroke-dasharray="4 3" stroke-width="1.5" />
+              <rect x="388" y="${y}" width="142" height="36" rx="6" fill="#fff" stroke="${stroke}" />
+              <text x="459" y="${y + 22}" fill="${stroke}" font-size="11" text-anchor="middle">${n.label.slice(0, 15)}</text>`;
+  });
+  svg.innerHTML = elems;
+
+  document.getElementById("ego-edges").innerHTML = data.edges.map(e => `
+    <div class="quote-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span><strong>${e.relation}</strong></span>
+        <span class="pill ${e.review_status === 'accepted' ? 'pill-ok' : e.review_status === 'rejected' ? 'pill-bad' : 'pill-warn'}">${e.review_status}</span>
+      </div>
+      ${e.citations && e.citations[0] ? `<div style="font-size:12px; color:var(--muted); margin:4px 0;">[${e.citations[0].page_or_slide}] ${e.citations[0].quote}</div>` : ''}
+      ${e.subject_type === 'artifact_requirement' ? `
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <button class="btn-ok btn-sm" onclick="reviewEdge('artifact_requirement','${e.edge_id}','accept')">✔ 確認納入佐證</button>
+          <button class="btn-sm" onclick="reviewEdge('artifact_requirement','${e.edge_id}','reject')">✕ 退回</button>
+        </div>` : ''}
+    </div>`).join("");
+}
+
+function loadClauseDraft(code) {
+  if (!STATE.projectData) return;
+  STATE.selectedClause = code;
+  document.getElementById("editor-clause-select").value = code;
+  document.getElementById("dl-clause-pdf").href = `/api/v1/projects/${STATE.projectId}/export/binder/${code}.pdf`;
+
+  const draft = STATE.drafts.find(d => d.requirement_code === code);
+  const ta = document.getElementById("editor-textarea");
+  const badge = document.getElementById("editor-page-badge");
+  const banner = document.getElementById("editor-resync-banner");
+  const chips = document.getElementById("editor-cite-chips");
+  const preview = document.getElementById("editor-source-preview");
+
+  if (!draft) {
+    ta.value = "";
+    badge.textContent = `未編譯 / ${STATE.projectData.page_limit_per_clause} 頁`;
+    badge.className = "pill";
+    banner.style.display = "none";
+    chips.innerHTML = "";
+    preview.innerHTML = `<p style="color:var(--muted)">本條款尚未產生自評草稿，請點擊上方「✨ AI 零幻覺編譯 / 修訂本條」。</p>`;
+    return;
+  }
+
+  ta.value = draft.draft_text;
+  document.getElementById("editor-human-status").value = draft.human_status;
+  badge.textContent = `${draft.rendered_page_count ?? '-'} / ${STATE.projectData.page_limit_per_clause} 頁 (${draft.layout_gate_status})`;
+  badge.className = "pill " + (draft.layout_gate_status === "pass" ? "pill-ok" : "pill-bad");
+  banner.style.display = draft.needs_resync_from_mve ? "inline-flex" : "none";
+
+  const cIdx = STATE.projectData.chunks_index || {};
+  chips.innerHTML = (draft.citations || []).map(c =>
+    `<span class="cite-chip" onclick="highlightChunk('${c.chunk_id}')">[${c.citation_label}]</span>`
+  ).join("");
+  preview.innerHTML = (draft.citations || []).map(c => {
+    const ch = cIdx[c.chunk_id];
+    return `<div id="src-box-${c.chunk_id}" class="quote-box">
+      <strong>${c.citation_label}</strong> <span class="pill">${ch ? ch.filename : ''}</span>
+      <div style="margin-top:4px; white-space:pre-wrap;">${ch ? ch.masked_text : c.quote_excerpt}</div>
+    </div>`;
+  }).join("") || `<p style="color:var(--muted)">本條暫無引用切段。</p>`;
+}
+
+function highlightChunk(chunkId) {
+  document.querySelectorAll("#editor-source-preview .quote-box").forEach(el => el.classList.remove("hl"));
+  const target = document.getElementById("src-box-" + chunkId);
+  if (target) {
+    target.classList.add("hl");
+    target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+async function bootstrapDemo(disease = "ckd") {
+  toast(`正在建立 ${disease.toUpperCase()} 高擬真示範專案、三方校對與 Tracer 壓力測試...`);
+  const res = await api(`/api/v1/demo/bootstrap?disease=${encodeURIComponent(disease)}`, { method: "POST" });
+  await refreshProjectList(res.project_id);
+  toast(`已載入 ${disease.toUpperCase()} 實戰示範工作區！`);
+}
+
+async function createProject() {
+  const dCode = document.getElementById("new-proj-disease").value;
+  const res = await api("/api/v1/projects", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      code: document.getElementById("new-proj-code").value,
+      name: document.getElementById("new-proj-name").value,
+      disease_code: dCode,
+      data_cutoff_label: document.getElementById("new-proj-cutoff").value,
+      institutional_profile: { provides_kidney_transplant: document.getElementById("new-proj-transplant").checked },
+      page_limit_per_clause: Number(document.getElementById("new-proj-pagelimit").value || 2),
+    }),
+  });
+  await refreshProjectList(res.project_id);
+  toast(`專案工作區（${dCode}）建立成功！`);
+}
+
+async function uploadFiles() {
+  if (!STATE.projectId) return toast("請先建立或選擇專案");
+  const files = document.getElementById("upload-files").files;
+  if (!files.length) return toast("請先選擇至少一個檔案");
+  const fd = new FormData();
+  for (const f of files) fd.append("files", f);
+  fd.append("deliverable_role", document.getElementById("upload-role").value);
+  fd.append("set_as_active_master", document.getElementById("upload-master").checked ? "true" : "false");
+
+  const res = await api(`/api/v1/projects/${STATE.projectId}/ingest`, { method: "POST", body: fd });
+  document.getElementById("upload-feedback").innerHTML = res.ingested.map(item => `
+    <div class="quote-box">
+      <strong>${item.filename}</strong> · SSOT: <span class="pill ${item.ssot_warning ? 'pill-warn' : 'pill-ok'}">${item.ssot_status}</span>
+      · 遮蔽個資 ${item.total_pii_masked} 筆 · 殘留註解 ${item.docx_comments.length} 則
+      ${item.ssot_warning ? `<div style="color:var(--warn); margin-top:4px;">⚠ ${item.ssot_warning}</div>` : ''}
+    </div>`).join("");
+  await selectProject(STATE.projectId);
+  toast(`已解析 ${res.ingested.length} 份文件（自動消解 ${res.placeholders_auto_resolved} 筆缺件）`);
+}
+
+async function runGraphAndAudit() {
+  if (!STATE.projectId) return toast("請先選擇專案");
+  await api(`/api/v1/projects/${STATE.projectId}/graph/build`, { method: "POST" });
+  await api(`/api/v1/projects/${STATE.projectId}/audit`, { method: "POST" });
+  await selectProject(STATE.projectId);
+  toast("雙向建圖與跨條文稽核完成！");
+}
+
+async function runAuditOnly() {
+  if (!STATE.projectId) return;
+  await api(`/api/v1/projects/${STATE.projectId}/audit`, { method: "POST" });
+  await selectProject(STATE.projectId);
+  toast("深度稽核已更新！");
+}
+
+async function reviewEdge(subjectType, subjectId, verdict) {
+  await api(`/api/v1/projects/${STATE.projectId}/graph/review`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ subject_type: subjectType, subject_id: subjectId, verdict }),
+  });
+  await selectProject(STATE.projectId);
+  toast(`已完成人審（${verdict}）`);
+}
+
+async function addManualPlacement() {
+  const artId = document.getElementById("manual-art-select").value;
+  if (!artId) return;
+  await api(`/api/v1/projects/${STATE.projectId}/graph/placements`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ artifact_id: artId, requirement_code: STATE.selectedClause }),
+  });
+  await selectProject(STATE.projectId);
+  toast(`已手動關聯至 ${STATE.selectedClause}`);
+}
+
+async function createMveFinding() {
+  const codes = document.getElementById("mve-clauses").value.split(",").map(s => s.trim()).filter(Boolean);
+  await api(`/api/v1/projects/${STATE.projectId}/mve/findings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      source_type: document.getElementById("mve-source").value,
+      summary: document.getElementById("mve-summary").value,
+      mve_spec: document.getElementById("mve-spec").value,
+      affected_requirement_codes: codes,
+    }),
+  });
+  await selectProject(STATE.projectId);
+  toast("已建立預評 MVE 追蹤項目");
+}
+
+async function verifyMve(actionId) {
+  const artVerId = document.getElementById(`mve-art-${actionId}`).value;
+  await api(`/api/v1/projects/${STATE.projectId}/mve/actions/${actionId}/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ artifact_version_id: artVerId }),
+  });
+  await selectProject(STATE.projectId);
+  toast("MVE 已驗證結案，受影響條款自評草稿已標記為待同步！");
+}
+
+async function compileCurrentClause() {
+  await api(`/api/v1/projects/${STATE.projectId}/drafts/${STATE.selectedClause}/compile`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode: "auto" }),
+  });
+  await selectProject(STATE.projectId);
+  toast(`條款 ${STATE.selectedClause} 零幻覺草稿編譯完成！`);
+}
+
+async function compileAllClauses() {
+  const res = await api(`/api/v1/projects/${STATE.projectId}/drafts/compile-all`, { method: "POST" });
+  await selectProject(STATE.projectId);
+  toast(`已批次編譯 ${res.compiled_count} 條自評草稿！`);
+}
+
+async function saveManualDraft() {
+  await api(`/api/v1/projects/${STATE.projectId}/drafts/${STATE.selectedClause}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      draft_text: document.getElementById("editor-textarea").value,
+      human_status: document.getElementById("editor-human-status").value,
+    }),
+  });
+  await selectProject(STATE.projectId);
+  toast("自評修訂已儲存並完成 ≤ 2 頁物理驗證！");
+}
+
+function openRoiModal() {
+  const modal = document.getElementById("roi-modal");
+  const body = document.getElementById("roi-modal-body");
+  const roi = STATE.projectData && STATE.projectData.roi;
+  if (!roi) {
+    body.innerHTML = "<p>請先選擇或載入示範專案。</p>";
+  } else {
+    body.innerHTML = `
+      <div class="quote-box">
+        <strong>目前專案實證價值</strong><br/>
+        攔截矛盾：<strong class="num">${roi.roi_metrics.conflicts_intercepted}</strong> 筆 ｜
+        盤出缺件：<strong class="num">${roi.roi_metrics.missing_refs_discovered}</strong> 項 ｜
+        遮蔽個資：<strong class="num">${roi.roi_metrics.pii_protected_count}</strong> 筆 ｜
+        預估省工：<strong class="num">${roi.roi_metrics.estimated_hours_saved} hr</strong> ｜
+        AI 稽核留痕：<strong class="num">${roi.roi_metrics.ai_runs_audited}</strong> 筆
+      </div>
+      <table>
+        <thead><tr><th>方案層級</th><th>年約授權</th><th>核心價值與部署模式</th></tr></thead>
+        <tbody>
+          ${roi.catalog.map(c => `<tr><td><strong>${c.name}</strong></td><td class="num">NT$ ${c.annual_price_twd.toLocaleString()}</td><td>${c.value_proposition}</td></tr>`).join("")}
+        </tbody>
+      </table>`;
+  }
+  modal.style.display = "flex";
+}
+
+// 初始化條款選單並載入專案
+document.getElementById("editor-clause-select").innerHTML = STATE.standards
+  .map(s => `<option value="${s.code}">${s.code} ${s.title}</option>`).join("");
+refreshProjectList();
+</script>
+</body>
+</html>
